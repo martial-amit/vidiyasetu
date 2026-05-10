@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/providers/theme-provider";
 import { MobileSidebarContent } from "./sidebar";
 import { useCommandPalette } from "./command-palette";
+import { FeedbackButton } from "@/components/admin/feedback-button";
 import type { NavRole } from "./nav-config";
 
 interface TopbarProps {
@@ -76,6 +77,9 @@ export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: Top
       </button>
 
       <div className="ml-auto flex items-center gap-1">
+        {/* Feedback */}
+        <FeedbackButton className="hidden md:inline-flex" />
+
         {/* Theme toggle */}
         <Button
           variant="ghost"

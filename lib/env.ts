@@ -25,7 +25,7 @@ import { z } from "zod";
 const isProd = process.env.NODE_ENV === "production";
 const isPlaceholder = (v: string | undefined) => !v || v.trim().length === 0 || v.includes("xxxx");
 
-const optionalString = (key: string) =>
+const optionalString = () =>
   z
     .string()
     .optional()
@@ -48,28 +48,28 @@ const baseSchema = z.object({
   NEXT_PUBLIC_APP_URL: requiredString("NEXT_PUBLIC_APP_URL", "e.g. https://saarthi.school")
     .pipe(z.string().url({ message: "NEXT_PUBLIC_APP_URL must be a valid URL" })),
 
-  DATABASE_URL: optionalString("DATABASE_URL"),
-  DIRECT_URL: optionalString("DIRECT_URL"),
+  DATABASE_URL: optionalString(),
+  DIRECT_URL: optionalString(),
 
-  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: optionalString("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"),
-  CLERK_SECRET_KEY: optionalString("CLERK_SECRET_KEY"),
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: optionalString(),
+  CLERK_SECRET_KEY: optionalString(),
 
-  RAZORPAY_KEY_ID: optionalString("RAZORPAY_KEY_ID"),
-  RAZORPAY_KEY_SECRET: optionalString("RAZORPAY_KEY_SECRET"),
-  RAZORPAY_WEBHOOK_SECRET: optionalString("RAZORPAY_WEBHOOK_SECRET"),
+  RAZORPAY_KEY_ID: optionalString(),
+  RAZORPAY_KEY_SECRET: optionalString(),
+  RAZORPAY_WEBHOOK_SECRET: optionalString(),
 
-  AISENSY_API_KEY: optionalString("AISENSY_API_KEY"),
+  AISENSY_API_KEY: optionalString(),
 
-  NEXT_PUBLIC_SUPABASE_URL: optionalString("NEXT_PUBLIC_SUPABASE_URL"),
-  SUPABASE_SERVICE_KEY: optionalString("SUPABASE_SERVICE_KEY"),
+  NEXT_PUBLIC_SUPABASE_URL: optionalString(),
+  SUPABASE_SERVICE_KEY: optionalString(),
 
-  CRON_SECRET: optionalString("CRON_SECRET"),
+  CRON_SECRET: optionalString(),
 
-  POSTHOG_KEY: optionalString("POSTHOG_KEY"),
-  NEXT_PUBLIC_POSTHOG_HOST: optionalString("NEXT_PUBLIC_POSTHOG_HOST"),
+  POSTHOG_KEY: optionalString(),
+  NEXT_PUBLIC_POSTHOG_HOST: optionalString(),
 
-  SENTRY_DSN: optionalString("SENTRY_DSN"),
-  NEXT_PUBLIC_SENTRY_DSN: optionalString("NEXT_PUBLIC_SENTRY_DSN"),
+  SENTRY_DSN: optionalString(),
+  NEXT_PUBLIC_SENTRY_DSN: optionalString(),
 });
 
 const productionSchema = baseSchema.extend({
