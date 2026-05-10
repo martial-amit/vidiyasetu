@@ -14,6 +14,8 @@ import {
   EyeOff,
   Loader2,
   MessageSquare,
+  Mic,
+  MicOff,
   Moon,
   Search,
   Sparkles,
@@ -43,6 +45,7 @@ import {
 import type { AttendanceStatus } from "@/lib/attendance-store";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useAttendanceQueue } from "@/hooks/use-attendance-queue";
+import { useVoiceAttendance, type VoiceCommand } from "@/hooks/use-voice-attendance";
 import { toast } from "@/components/ui/toast";
 
 interface ClassLite {
@@ -179,6 +182,20 @@ export function TeacherAttendanceClient({ classes, initialClassId, initialDate, 
     toast.success("Sab present mark kar diye", { description: "Cascading wave effect 🟢" });
   }
 
+  // Voice attendance — teacher says e.g. "panch saat absent" → marks roll 5,7 absent.
+  const handleVoiceCommand = React.useCallback(
+    (cmd: VoiceCommand) => {
+      if (!data) return;
+      const target = data.roster.find((s) => s.rollNo && parseInt(s.rollNo, 10) === cmd.rollNo);
+      if (!target) return;
+      setStatus((s) => ({ ...s, [target.id]: cmd.action }));
+      vibrate();
+      toast.success(`Roll ${cmd.rollNo}: ${target.fullName} → ${STATUS_LABELS[cmd.action]}`);
+    },
+    [data]
+  );
+  const voice = useVoiceAttendance(handleVoiceCommand);
+
   // Save flow ------------------------------------------------------------
   const [savePhase, setSavePhase] = React.useState<"idle" | "saving" | "saved">("idle");
   const [waModal, setWaModal] = React.useState<{ open: boolean; absentMessages: { studentId: string; messageId: string }[] }>(
@@ -303,7 +320,28 @@ export function TeacherAttendanceClient({ classes, initialClassId, initialDate, 
           >
             <CheckCircle2 className="size-4" /> All present
           </Button>
+          {voice.supported && (
+            <Button
+              size="sm"
+              variant={voice.listening ? "default" : "outline"}
+              onClick={() => (voice.listening ? voice.stop() : voice.start())}
+              className={cn(
+                "h-10 shrink-0 transition-colors",
+                voice.listening && "animate-pulse bg-rose-500 text-white hover:bg-rose-600"
+              )}
+              aria-label={voice.listening ? "Stop voice attendance" : "Voice attendance"}
+            >
+              {voice.listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+              <span className="hidden sm:inline">{voice.listening ? "Stop" : "Voice"}</span>
+            </Button>
+          )}
         </div>
+        {voice.listening && (
+          <div className="bg-rose-50 px-4 py-2 text-xs text-rose-700 sm:px-6 lg:px-10">
+            <span className="font-medium">🎙 Sun raha hoon...</span> Roll number bolo, jaise &ldquo;ek do paanch absent&rdquo; — default action absent hai. Bolo &ldquo;panch present&rdquo; ya &ldquo;saat late&rdquo;.
+            {voice.interim && <span className="ml-2 italic text-rose-600/80">&ldquo;{voice.interim}&rdquo;</span>}
+          </div>
+        )}
       </div>
 
       {/* Status banners */}

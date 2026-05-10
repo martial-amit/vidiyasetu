@@ -58,7 +58,7 @@ export function FeedbackButton({ className }: { className?: string }) {
       console.log("[feedback]", payload);
       await new Promise((r) => setTimeout(r, 600));
       setMode("thanks");
-      toast.success("Thanks for the feedback 🙏", { description: "Hum review karke wapas aate hain." });
+      toast.success("Thanks for the feedback 🙏", { description: "We'll review and get back to you." });
     } finally {
       setSubmitting(false);
     }
@@ -103,7 +103,7 @@ export function FeedbackButton({ className }: { className?: string }) {
               <div className="flex items-center justify-between border-b px-5 py-4">
                 <div>
                   <h3 className="text-sm font-semibold">Share feedback</h3>
-                  <p className="text-[11px] text-muted-foreground">Saarthi tum jaise users se sikhta hai.</p>
+                  <p className="text-[11px] text-muted-foreground">Vidiya Setu learns from users like you.</p>
                 </div>
                 <button
                   onClick={() => {
@@ -148,8 +148,8 @@ export function FeedbackButton({ className }: { className?: string }) {
                       >
                         <Sparkles className="size-6" />
                       </motion.div>
-                      <h3 className="mt-4 text-lg font-semibold">Shukriya!</h3>
-                      <p className="mt-1 text-xs text-muted-foreground">Hum 1 working day me wapas aate hain.</p>
+                      <h3 className="mt-4 text-lg font-semibold">Thank you!</h3>
+                      <p className="mt-1 text-xs text-muted-foreground">We&apos;ll get back to you within 1 working day.</p>
                       <Button onClick={() => setOpen(false)} variant="outline" size="sm" className="mt-4">
                         Close
                       </Button>
@@ -185,8 +185,8 @@ function NPSForm({ submitting, onSubmit, onBack }: { submitting: boolean; onSubm
   const [comment, setComment] = React.useState("");
   return (
     <motion.div key="nps" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.25 }}>
-      <div className="text-sm font-medium">Saarthi recommend karenge?</div>
-      <p className="text-[11px] text-muted-foreground">0 = nahi, 10 = bilkul.</p>
+      <div className="text-sm font-medium">Would you recommend Vidiya Setu?</div>
+      <p className="text-[11px] text-muted-foreground">0 = not at all, 10 = absolutely.</p>
       <div className="mt-4 flex flex-wrap gap-1">
         {Array.from({ length: 11 }).map((_, n) => (
           <button
@@ -254,7 +254,7 @@ function BugForm({ submitting, onSubmit, onBack }: { submitting: boolean; onSubm
           />
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">Hum aapka browser + page automatically capture kar lenge.</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">Your browser and current page are captured automatically.</p>
       <div className="mt-4 flex items-center justify-between gap-2">
         <Button variant="ghost" size="sm" onClick={onBack}>Back</Button>
         <Button

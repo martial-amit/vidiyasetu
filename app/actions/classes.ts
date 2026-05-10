@@ -5,12 +5,7 @@ import { createClass as createClassMock, deleteClass as deleteClassMock } from "
 import type { ClassDTO, ClassInput } from "@/lib/domain";
 import { features } from "@/lib/config";
 
-function tinyDelay() {
-  return new Promise<void>((r) => setTimeout(r, 320));
-}
-
 export async function createClass(input: ClassInput): Promise<ClassDTO> {
-  await tinyDelay();
   if (!features.database) {
     const c = createClassMock(input);
     revalidatePath("/dashboard/admin/classes");
@@ -20,7 +15,6 @@ export async function createClass(input: ClassInput): Promise<ClassDTO> {
 }
 
 export async function deleteClass(id: string): Promise<{ ok: boolean }> {
-  await tinyDelay();
   if (!features.database) {
     const ok = deleteClassMock(id);
     revalidatePath("/dashboard/admin/classes");

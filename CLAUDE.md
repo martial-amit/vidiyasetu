@@ -1,7 +1,7 @@
-# Saarthi Project Context
+# Vidiya Setu Project Context
 
 ## Product
-Saarthi is a school management SaaS for Indian schools (especially tier-2/3 cities). 
+Vidiya Setu is a school management SaaS for Indian schools (especially tier-2/3 cities). 
 Users: school admins (40-55 yrs), teachers (25-55 yrs, varying tech comfort), 
 parents (low-to-mid tech literacy). Most users access via mobile.
 

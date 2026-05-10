@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-const KEY = "saarthi.sidebar.collapsed";
+const KEY = "vidiyasetu.sidebar.collapsed";
 
 export function useSidebarCollapsed() {
   const [collapsed, setCollapsed] = React.useState(false);

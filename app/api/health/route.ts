@@ -5,7 +5,7 @@ import { getProviderName, listQueue } from "@/lib/whatsapp";
 /**
  * GET /api/health — used by uptime monitors + Vercel deploy checks.
  * Returns 200 with a status object that includes connectivity probes for the
- * services Saarthi cares about. Deliberately fast: probes are cached in
+ * services Vidiya Setu cares about. Deliberately fast: probes are cached in
  * `features.*` flags so this is a sub-10ms endpoint.
  */
 export const runtime = "nodejs";

@@ -15,7 +15,7 @@ export function TrustBar() {
         transition={{ duration: 0.6 }}
         className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground"
       >
-        Bharat ke 200+ schools ka bharosa — every board, every district
+        Trusted by 200+ Indian schools — every board, every district
       </motion.p>
 
       <div className="relative overflow-hidden mask-fade-x">

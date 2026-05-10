@@ -1,5 +1,5 @@
 /**
- * Provider-agnostic event tracking surface for Saarthi.
+ * Provider-agnostic event tracking surface for Vidiya Setu.
  *
  * Today: console-logs in dev, no-op in prod (no SDK installed).
  * Tomorrow: install `posthog-js` and wire it in `clientInit()` — the public
@@ -112,7 +112,7 @@ export function trackOnce(event: EventName, properties: EventProperties = {}) {
     track(event, properties);
     return;
   }
-  const key = `saarthi.tracked.${event}`;
+  const key = `vidiyasetu.tracked.${event}`;
   try {
     if (localStorage.getItem(key) === "1") return;
     localStorage.setItem(key, "1");

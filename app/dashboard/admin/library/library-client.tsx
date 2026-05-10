@@ -22,8 +22,14 @@ import {
   BOOK_CATEGORY_TONES,
   type BookDTO,
   type IssueDTO,
+  type ReservationDTO,
 } from "@/lib/library-store";
 import { cn } from "@/lib/utils";
+import { useMutation } from "@tanstack/react-query";
+import { cancelReservationAction } from "@/app/actions/library";
+import { toast } from "@/components/ui/toast";
+import { Clock3, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface Stats {
   totalBooks: number;
@@ -31,12 +37,14 @@ interface Stats {
   issued: number;
   overdue: number;
   totalFinesPaise: number;
+  activeReservations: number;
 }
 
 interface Props {
   books: BookDTO[];
   activeIssues: IssueDTO[];
   overdueIssues: IssueDTO[];
+  reservations: ReservationDTO[];
   stats: Stats;
 }
 
@@ -45,19 +53,23 @@ function rupees(p: number) {
 }
 
 function daysUntil(iso: string) {
-  const diff = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
-  return diff;
+  const target = new Date(iso);
+  target.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
 }
 
 const TABS = [
   { code: "catalogue", label: "Catalogue" },
   { code: "issued", label: "Issued" },
   { code: "overdue", label: "Overdue" },
+  { code: "reservations", label: "Reservations" },
 ] as const;
 
 type Tab = (typeof TABS)[number]["code"];
 
-export function LibraryClient({ books, activeIssues, overdueIssues, stats }: Props) {
+export function LibraryClient({ books, activeIssues, overdueIssues, reservations, stats }: Props) {
   const [tab, setTab] = React.useState<Tab>("catalogue");
   const [search, setSearch] = React.useState("");
   const [category, setCategory] = React.useState<BookCategory | "all">("all");
@@ -87,17 +99,25 @@ export function LibraryClient({ books, activeIssues, overdueIssues, stats }: Pro
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard icon={<LibraryIcon className="size-4 text-violet-600" />} label="Titles" value={stats.totalBooks} tone="bg-violet-500/10" />
         <StatCard icon={<BookOpen className="size-4 text-blue-600" />} label="Issued" value={stats.issued} tone="bg-blue-500/10" />
         <StatCard icon={<AlertTriangle className="size-4 text-rose-600" />} label="Overdue" value={stats.overdue} tone="bg-rose-500/10" />
+        <StatCard icon={<Clock3 className="size-4 text-cyan-600" />} label="Reservations" value={stats.activeReservations} tone="bg-cyan-500/10" />
         <StatCard icon={<IndianRupee className="size-4 text-amber-600" />} label="Pending fines" value={rupees(stats.totalFinesPaise)} tone="bg-amber-500/10" />
       </div>
 
       {/* Tabs */}
       <nav className="flex gap-1 rounded-xl border bg-card p-1.5 shadow-soft-sm">
         {TABS.map((t) => {
-          const count = t.code === "catalogue" ? stats.totalBooks : t.code === "issued" ? activeIssues.length : overdueIssues.length;
+          const count =
+            t.code === "catalogue"
+              ? stats.totalBooks
+              : t.code === "issued"
+              ? activeIssues.length
+              : t.code === "overdue"
+              ? overdueIssues.length
+              : reservations.length;
           return (
             <button
               key={t.code}
@@ -155,6 +175,90 @@ export function LibraryClient({ books, activeIssues, overdueIssues, stats }: Pro
       {tab === "overdue" && (
         <IssuesList issues={overdueIssues} mode="overdue" />
       )}
+      {tab === "reservations" && <ReservationsList reservations={reservations} />}
+    </div>
+  );
+}
+
+function ReservationsList({ reservations }: { reservations: ReservationDTO[] }) {
+  const router = useRouter();
+  const cancel = useMutation({
+    mutationFn: (id: string) => cancelReservationAction(id),
+    onSuccess: (r) => {
+      if (r.ok) {
+        toast.success("Reservation cancel kar di");
+        router.refresh();
+      } else {
+        toast.error("Cancel fail");
+      }
+    },
+  });
+
+  // Group by book
+  const grouped = React.useMemo(() => {
+    const map = new Map<string, ReservationDTO[]>();
+    for (const r of reservations) {
+      if (!map.has(r.bookId)) map.set(r.bookId, []);
+      map.get(r.bookId)!.push(r);
+    }
+    return Array.from(map.entries()).map(([bookId, rows]) => ({
+      bookId,
+      bookTitle: rows[0]!.bookTitle,
+      rows: rows.sort((a, b) => a.position - b.position),
+    }));
+  }, [reservations]);
+
+  if (grouped.length === 0) {
+    return (
+      <div className="rounded-2xl border bg-card p-12 text-center text-sm text-muted-foreground shadow-soft-sm">
+        Abhi koi reservation nahi hai. Out-of-stock books pe parents reserve kar sakte hain.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {grouped.map((g) => (
+        <div key={g.bookId} className="rounded-2xl border bg-card p-4 shadow-soft-sm">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="text-sm font-semibold">{g.bookTitle}</h3>
+            <span className="rounded-full bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-700">
+              {g.rows.length} in queue
+            </span>
+          </div>
+          <ol className="space-y-2">
+            {g.rows.map((r) => (
+              <li
+                key={r.id}
+                className="flex items-center gap-3 rounded-lg border bg-background px-3 py-2"
+              >
+                <span className="grid size-7 place-items-center rounded-full bg-secondary text-xs font-semibold tabular-nums">
+                  {r.position}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium">{r.studentName}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {r.studentClassName} · reserved {new Date(r.reservedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+                  </div>
+                </div>
+                {r.status === "READY" && (
+                  <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    Ready to pickup
+                  </span>
+                )}
+                <button
+                  onClick={() => cancel.mutate(r.id)}
+                  disabled={cancel.isPending}
+                  className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 disabled:opacity-50"
+                  aria-label="Cancel reservation"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
     </div>
   );
 }

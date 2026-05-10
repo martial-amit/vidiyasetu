@@ -293,3 +293,105 @@ export function suggestSubstitute(slot: TimetableSlot): { id: string; name: stri
     .filter((t) => t.id !== slot.teacherId)
     .map((t) => ({ id: t.id, name: t.fullName }));
 }
+
+// ----- Substitution planner ---------------------------------------------
+
+export interface SubstitutionPlanRow {
+  classId: string;
+  className: string;
+  dayOfWeek: DayOfWeek;
+  periodIndex: number;
+  periodLabel: string;
+  startTime: string;
+  endTime: string;
+  subjectCode: string;
+  subjectName: string;
+  /** Existing substitute (already applied) or null if not yet covered. */
+  appliedSubstitute: { id: string; name: string } | null;
+  candidates: { id: string; name: string; sameSubject: boolean }[];
+}
+
+/**
+ * Build a per-period plan for an absent teacher on a given day:
+ * every class they were teaching, with substitute suggestions.
+ * Same-subject teachers ranked first.
+ */
+export function buildSubstitutionPlan(teacherId: string, day: DayOfWeek): SubstitutionPlanRow[] {
+  const classes = listClasses();
+  const teachers = listTeachers();
+  const periodMeta = new Map(PERIODS.map((p) => [p.index, p]));
+
+  const slots = Array.from(STORE.values())
+    .filter((s) => s.teacherId === teacherId && s.dayOfWeek === day)
+    .sort((a, b) => a.periodIndex - b.periodIndex);
+
+  return slots.map((slot) => {
+    const meta = periodMeta.get(slot.periodIndex);
+    const classRow = classes.find((c) => c.id === slot.classId);
+
+    const busy = new Set<string>();
+    for (const s of STORE.values()) {
+      if (s.dayOfWeek === slot.dayOfWeek && s.periodIndex === slot.periodIndex) busy.add(s.teacherId);
+    }
+    const candidates = teachers
+      .filter((t) => t.id !== teacherId && !busy.has(t.id))
+      .map((t) => ({
+        id: t.id,
+        name: t.fullName,
+        sameSubject: t.subjects.some((s) => s.code === slot.subjectCode),
+      }))
+      .sort((a, b) => Number(b.sameSubject) - Number(a.sameSubject));
+
+    return {
+      classId: slot.classId,
+      className: classRow?.name ?? slot.classId,
+      dayOfWeek: slot.dayOfWeek,
+      periodIndex: slot.periodIndex,
+      periodLabel: meta?.label ?? `P${slot.periodIndex}`,
+      startTime: meta?.start ?? "",
+      endTime: meta?.end ?? "",
+      subjectCode: slot.subjectCode,
+      subjectName: slot.subjectName,
+      appliedSubstitute: slot.substitutedBy
+        ? { id: slot.substitutedBy, name: teachers.find((t) => t.id === slot.substitutedBy)?.fullName ?? "—" }
+        : null,
+      candidates,
+    };
+  });
+}
+
+export function applySubstitution(input: {
+  classId: string;
+  dayOfWeek: DayOfWeek;
+  periodIndex: number;
+  substituteTeacherId: string;
+}): { ok: boolean; reason?: string } {
+  const slot = STORE.get(key(input.classId, input.dayOfWeek, input.periodIndex));
+  if (!slot) return { ok: false, reason: "Slot not found" };
+  if (input.substituteTeacherId === slot.teacherId) {
+    return { ok: false, reason: "Substitute is the same as the assigned teacher" };
+  }
+  // Verify the substitute is actually free at that time.
+  for (const s of STORE.values()) {
+    if (
+      s.dayOfWeek === input.dayOfWeek &&
+      s.periodIndex === input.periodIndex &&
+      s.teacherId === input.substituteTeacherId &&
+      !(s.classId === input.classId && s.substitutedBy === input.substituteTeacherId)
+    ) {
+      return { ok: false, reason: "Substitute already busy at this time" };
+    }
+  }
+  STORE.set(key(input.classId, input.dayOfWeek, input.periodIndex), {
+    ...slot,
+    substitutedBy: input.substituteTeacherId,
+  });
+  return { ok: true };
+}
+
+export function clearSubstitution(classId: string, day: DayOfWeek, periodIndex: number): boolean {
+  const slot = STORE.get(key(classId, day, periodIndex));
+  if (!slot) return false;
+  STORE.set(key(classId, day, periodIndex), { ...slot, substitutedBy: null });
+  return true;
+}

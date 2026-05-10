@@ -48,14 +48,14 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
       <FadeIn>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
-            icon={Users}
+            icon={<Users className="size-4" />}
             label="Total students"
             value={classStudents.length}
             tone="primary"
             spark={[0.3, 0.5, 0.55, 0.7, 0.78, 0.85, 0.92]}
           />
           <StatCard
-            icon={CalendarCheck}
+            icon={<CalendarCheck className="size-4" />}
             label="Avg attendance"
             value={avgAttendance}
             suffix="%"
@@ -63,14 +63,14 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
             spark={[0.7, 0.85, 0.8, 0.92, 0.88, 0.94, 0.95]}
           />
           <StatCard
-            icon={TrendingUp}
+            icon={<TrendingUp className="size-4" />}
             label="Avg performance"
             value={avgMarks}
             suffix="%"
             tone="violet"
           />
           <StatCard
-            icon={BookOpen}
+            icon={<BookOpen className="size-4" />}
             label="Subjects"
             value={cls.subjects.length}
             caption={cls.subjects.map((s) => s.code).join(" · ")}

@@ -12,19 +12,19 @@ import {
 import type { InvoiceDTO } from "@/lib/billing-store";
 
 /**
- * GST-compliant tax invoice PDF for Saarthi subscriptions. Splits CGST + SGST
+ * GST-compliant tax invoice PDF for Vidiya Setu subscriptions. Splits CGST + SGST
  * for intra-state schools, IGST for inter-state. Covers the legal mandatory
  * fields: GSTIN, HSN/SAC (998314 for SaaS), invoice number sequence,
  * supplier + recipient details, taxable value, tax rates, total in words.
  */
 
-const SAARTHI_DETAILS = {
-  legalName: "Saarthi Technologies Pvt. Ltd.",
+const VIDIYA_SETU_DETAILS = {
+  legalName: "Vidiya Setu Technologies Pvt. Ltd.",
   address: "21 Industrial Area, Phase 7, Mohali, Punjab 160055",
   gstin: "03AABCS1234A1Z5",
   pan: "AABCS1234A",
   cin: "U72200PB2024PTC056789",
-  email: "billing@saarthi.school",
+  email: "billing@vidiyasetu.school",
   phone: "+91 80100 80100",
   hsnSacCode: "998314", // Information technology consulting services
 };
@@ -118,12 +118,12 @@ export function InvoiceDocument({ invoice }: { invoice: InvoiceDTO }) {
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <View style={styles.brandStack}>
-            <Text style={styles.brandTitle}>Saarthi</Text>
+            <Text style={styles.brandTitle}>Vidiya Setu</Text>
             <Text style={styles.brandSub}>School Management for Indian Schools</Text>
-            <Text style={styles.brandMeta}>{SAARTHI_DETAILS.legalName}</Text>
-            <Text style={styles.brandMeta}>{SAARTHI_DETAILS.address}</Text>
-            <Text style={styles.brandMeta}>GSTIN: {SAARTHI_DETAILS.gstin}  ·  CIN: {SAARTHI_DETAILS.cin}</Text>
-            <Text style={styles.brandMeta}>{SAARTHI_DETAILS.email}  ·  {SAARTHI_DETAILS.phone}</Text>
+            <Text style={styles.brandMeta}>{VIDIYA_SETU_DETAILS.legalName}</Text>
+            <Text style={styles.brandMeta}>{VIDIYA_SETU_DETAILS.address}</Text>
+            <Text style={styles.brandMeta}>GSTIN: {VIDIYA_SETU_DETAILS.gstin}  ·  CIN: {VIDIYA_SETU_DETAILS.cin}</Text>
+            <Text style={styles.brandMeta}>{VIDIYA_SETU_DETAILS.email}  ·  {VIDIYA_SETU_DETAILS.phone}</Text>
           </View>
           <View style={styles.invoiceLabel}>
             <Text style={styles.invoiceTitle}>TAX INVOICE</Text>
@@ -145,7 +145,7 @@ export function InvoiceDocument({ invoice }: { invoice: InvoiceDTO }) {
           <View style={styles.partyBox}>
             <Text style={styles.partyLabel}>Service category</Text>
             <Text style={styles.partyValue}>SaaS subscription</Text>
-            <Text style={styles.partyMeta}>HSN/SAC: {SAARTHI_DETAILS.hsnSacCode}</Text>
+            <Text style={styles.partyMeta}>HSN/SAC: {VIDIYA_SETU_DETAILS.hsnSacCode}</Text>
             <Text style={styles.partyMeta}>Billing cycle: {invoice.cycle}</Text>
           </View>
         </View>
@@ -161,7 +161,7 @@ export function InvoiceDocument({ invoice }: { invoice: InvoiceDTO }) {
           {invoice.lines.map((line, i) => (
             <View key={i} style={styles.tableRow}>
               <Text style={[styles.td, COL.desc]}>{line.description}</Text>
-              <Text style={[styles.td, COL.hsn]}>{SAARTHI_DETAILS.hsnSacCode}</Text>
+              <Text style={[styles.td, COL.hsn]}>{VIDIYA_SETU_DETAILS.hsnSacCode}</Text>
               <Text style={[styles.td, COL.qty, styles.textRight]}>{line.quantity.toLocaleString("en-IN")}</Text>
               <Text style={[styles.td, COL.rate, styles.textRight]}>{rupees(line.unitPricePaise)}</Text>
               <Text style={[styles.td, COL.amount, styles.textRight]}>{rupees(line.amountPaise)}</Text>
@@ -202,12 +202,12 @@ export function InvoiceDocument({ invoice }: { invoice: InvoiceDTO }) {
 
         <View style={styles.signatureRow}>
           <View style={styles.signatureBox}>
-            <Text style={styles.signatureLine}>For Saarthi Technologies Pvt. Ltd.</Text>
+            <Text style={styles.signatureLine}>For Vidiya Setu Technologies Pvt. Ltd.</Text>
           </View>
         </View>
 
         <View style={styles.footer}>
-          <Text>Pay via Razorpay link sent on issue, NEFT/RTGS to A/C 0123 4567 8901 (HDFC Mohali, IFSC HDFC0000234), or UPI to billing@saarthi.</Text>
+          <Text>Pay via Razorpay link sent on issue, NEFT/RTGS to A/C 0123 4567 8901 (HDFC Mohali, IFSC HDFC0000234), or UPI to billing@vidiyasetu.</Text>
           <Text>This is a system-generated invoice. Subject to Mohali jurisdiction. Late payments incur 1.5% monthly interest after the due date.</Text>
         </View>
       </Page>

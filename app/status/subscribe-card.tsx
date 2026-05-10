@@ -36,7 +36,7 @@ export function SubscribeCard() {
       <section className="rounded-2xl border-2 border-emerald-500/30 bg-emerald-500/5 p-5 text-center">
         <CheckCircle2 className="mx-auto size-7 text-emerald-700" />
         <p className="mt-2 text-sm font-semibold">Confirmation sent</p>
-        <p className="mt-0.5 text-xs text-emerald-700/80">Check your inbox to confirm — we&apos;ll only email you about incidents that affect Saarthi.</p>
+        <p className="mt-0.5 text-xs text-emerald-700/80">Check your inbox to confirm — we&apos;ll only email you about incidents that affect Vidiya Setu.</p>
       </section>
     );
   }

@@ -1,9 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Building2, GraduationCap, Mail, MapPin, Palette, Phone, Pencil, User, Sparkles } from "lucide-react";
-import { Heading } from "./step-school";
+import { Building2, GraduationCap, Mail, MapPin, Palette, Phone, Pencil, User, Sparkles, Check } from "lucide-react";
+import { Heading } from "./step-organisation";
 import { StepNav, type OnboardingState } from "../onboarding-flow";
+import { Badge } from "@/components/ui/badge";
+import { FEATURE_CATALOG } from "@/lib/org/feature-catalog";
+import type { Feature } from "@/lib/feature-flags";
 
 interface Props {
   state: OnboardingState;
@@ -22,14 +25,27 @@ const BOARD_LABELS: Record<string, string> = {
   OTHER: "Other",
 };
 
+const STREAM_LABELS: Record<string, string> = {
+  ARTS: "Arts",
+  SCIENCE: "Science",
+  COMMERCE: "Commerce",
+  ENGINEERING: "Engineering",
+  MEDICAL: "Medical",
+  MIXED: "Mixed",
+  OTHER: "Other",
+};
+
 export function StepReview({ state, onBack, onSubmit, submitting }: Props) {
-  const { school, contact, branding } = state;
+  const { org, contact, branding, features } = state;
+  const isCollege = org.type === "COLLEGE";
+  const primaryCampus = org.campuses.find((c) => c.isPrimary) ?? org.campuses[0]!;
+  const enabledLabels = featureLabels(features);
 
   return (
     <div>
       <Heading
         title="Almost done! ✨"
-        subtitle="Ek baar review karein — phir hum aapka school create kar denge."
+        subtitle="Quick review — then we'll create your organisation."
       />
 
       <form
@@ -48,18 +64,44 @@ export function StepReview({ state, onBack, onSubmit, submitting }: Props) {
                 className="grid size-10 place-items-center rounded-lg text-white"
                 style={{ backgroundColor: branding.primaryColor }}
               >
-                {school.type === "COLLEGE" ? <GraduationCap className="size-5" /> : <Building2 className="size-5" />}
+                {isCollege ? <GraduationCap className="size-5" /> : <Building2 className="size-5" />}
               </span>
             )
           }
-          title={school.schoolName || "Your school"}
+          title={org.name || (isCollege ? "Your college" : "Your school")}
+          subtitle={isCollege ? "College" : "School"}
           rows={[
-            { label: "Type", value: school.type === "COLLEGE" ? "College" : "School" },
-            { label: "Board", value: BOARD_LABELS[school.board] ?? school.board },
-            { label: "City", value: school.city, icon: <MapPin className="size-3.5" /> },
+            { label: "Type", value: isCollege ? "College" : "School" },
+            isCollege
+              ? { label: "Stream", value: STREAM_LABELS[org.stream ?? "OTHER"] }
+              : { label: "Board", value: BOARD_LABELS[org.board ?? "OTHER"] },
+            { label: "Primary city", value: primaryCampus.city, icon: <MapPin className="size-3.5" /> },
+            { label: "Campuses", value: `${org.campuses.length} total` },
           ]}
           delay={0}
         />
+
+        {/* Campuses list */}
+        {org.campuses.length > 0 && (
+          <div className="rounded-xl border bg-card p-4 shadow-soft-sm">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-sm font-semibold">Campuses</h3>
+              <span className="text-xs text-muted-foreground">{org.campuses.length}</span>
+            </div>
+            <ul className="space-y-1.5">
+              {org.campuses.map((c, i) => (
+                <li key={i} className="flex items-center justify-between rounded-lg bg-background px-3 py-2 text-sm">
+                  <span className="flex items-center gap-2">
+                    <MapPin className="size-3.5 text-muted-foreground" />
+                    <span className="font-medium">{c.name}</span>
+                    <span className="text-muted-foreground">· {c.city}</span>
+                  </span>
+                  {c.isPrimary && <Badge variant="success" className="rounded-full text-[10px]">Primary</Badge>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <ReviewCard
           icon={
@@ -102,20 +144,37 @@ export function StepReview({ state, onBack, onSubmit, submitting }: Props) {
           delay={0.16}
         />
 
+        <ReviewCard
+          icon={
+            <span className="grid size-10 place-items-center rounded-lg bg-violet-500/15 text-violet-700 dark:text-violet-300">
+              <Sparkles className="size-5" />
+            </span>
+          }
+          title="Features"
+          subtitle={`${features.length} optional · core always on`}
+          rows={[
+            {
+              label: "Enabled",
+              value: enabledLabels.length > 0 ? enabledLabels.join(", ") : "Core only",
+            },
+          ]}
+          delay={0.24}
+        />
+
         <div className="!mt-6 rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-sm">
           <div className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" />
             <div>
               <div className="font-medium text-foreground">Free for first 3 months 🎉</div>
               <div className="text-xs text-muted-foreground">
-                Trial automatically end ho jayega 60 din me. No credit card required.
+                Trial automatically ends after 60 days. No credit card required.
               </div>
             </div>
           </div>
         </div>
 
         <StepNav
-          primaryLabel="Create school"
+          primaryLabel={isCollege ? "Create college" : "Create school"}
           onBack={onBack}
           primaryLoading={submitting}
           finalStep
@@ -123,6 +182,13 @@ export function StepReview({ state, onBack, onSubmit, submitting }: Props) {
       </form>
     </div>
   );
+}
+
+function featureLabels(features: Feature[]): string[] {
+  const set = new Set<Feature>(features);
+  return FEATURE_CATALOG
+    .filter((c) => !c.core && set.has(c.feature as Feature))
+    .map((c) => c.label);
 }
 
 function ReviewCard({
@@ -155,7 +221,6 @@ function ReviewCard({
           <button
             type="button"
             className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-primary"
-            // Form-level "edit" can be added later; for now just visual affordance
           >
             <Pencil className="size-3" /> Edit
           </button>

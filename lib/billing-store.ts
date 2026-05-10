@@ -1,5 +1,5 @@
 /**
- * Saarthi billing store. Models plan tiers, school subscriptions, trial
+ * Vidiya Setu billing store. Models plan tiers, school subscriptions, trial
  * + grace handling, GST invoices, and dunning state.
  *
  * Money is in paise. Per-student-per-month pricing means the monthly
@@ -37,7 +37,7 @@ export const PLANS: Record<PlanTier, PlanDefinition> = {
   free: {
     tier: "free",
     label: "Starter",
-    tagline: "Try Saarthi with up to 100 students.",
+    tagline: "Try Vidiya Setu with up to 100 students.",
     ratePerStudentPaisePerMonth: 0,
     baseStudentsIncluded: 100,
     studentsCap: 100,
@@ -165,7 +165,7 @@ export interface SchoolBillingProfileDTO {
   state: string;
   /** GSTIN if registered */
   gstin?: string;
-  /** Whether school's state matches Saarthi's HQ state (Punjab) — drives CGST/SGST vs IGST */
+  /** Whether school's state matches Vidiya Setu's HQ state (Punjab) — drives CGST/SGST vs IGST */
   intraState: boolean;
   contactName: string;
   contactEmail: string;
@@ -184,7 +184,7 @@ export interface DunningEntry {
 
 // ---------- in-memory store ----------
 
-const SAARTHI_STATE = "Punjab"; // for intra-state GST split
+const VIDIYA_SETU_STATE = "Punjab"; // for intra-state GST split
 
 const subscriptions = new Map<string, SubscriptionDTO>();
 const invoices: InvoiceDTO[] = [];
@@ -300,7 +300,7 @@ function bootstrap() {
       city,
       state,
       gstin: deterministicHash(`${schoolId}g`, 3) !== 0 ? `${10 + (i % 28)}AABCD${1000 + i}A1Z${i % 10}` : undefined,
-      intraState: state === SAARTHI_STATE,
+      intraState: state === VIDIYA_SETU_STATE,
       contactName: ["Mr. Sharma", "Dr. Verma", "Mrs. Mehta", "Mr. Kapoor", "Dr. Singh"][i % 5]!,
       contactEmail: `admin@${name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 18)}.example.in`,
       contactPhone: `98765${String(10000 + i * 137).slice(0, 5)}`,
@@ -398,7 +398,7 @@ function generateInvoice(
     periodEnd,
     lines: [
       {
-        description: `Saarthi ${PLANS[sub?.plan ?? "pro"].label} — ${cycle.toLowerCase()} subscription`,
+        description: `Vidiya Setu ${PLANS[sub?.plan ?? "pro"].label} — ${cycle.toLowerCase()} subscription`,
         quantity: profile.studentCount,
         unitPricePaise: PLANS[sub?.plan ?? "pro"].ratePerStudentPaisePerMonth,
         amountPaise: subtotal,

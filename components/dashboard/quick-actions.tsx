@@ -4,11 +4,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 export interface QuickAction {
   href: string;
-  icon: LucideIcon;
+  icon: React.ReactNode;
   label: string;
   caption?: string;
   tone?: "primary" | "success" | "violet" | "amber" | "rose";
@@ -42,7 +41,7 @@ export function QuickActions({ actions }: { actions: QuickAction[] }) {
                 TONES[a.tone ?? "primary"]
               )}
             >
-              <a.icon className="size-4" />
+              {a.icon}
             </span>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-medium leading-tight">{a.label}</div>

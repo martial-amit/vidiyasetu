@@ -54,7 +54,7 @@ export function TodaysCollectionWidget({ amount, count, byMethod }: Props) {
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {count === 0
-              ? "Aaj abhi tak koi collection nahi — first one log karein."
+              ? "No collections yet today — log the first one."
               : "All collections from cash, UPI, online, cheque combined."}
           </p>
         </div>

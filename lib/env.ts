@@ -1,10 +1,10 @@
 /**
- * Saarthi env validation — fail fast with a clear error if required keys are
+ * Vidiya Setu env validation — fail fast with a clear error if required keys are
  * missing. Optional keys cause feature flags in `lib/config.ts` to flip off,
  * not a crash.
  *
  * Required (always):
- *   NEXT_PUBLIC_APP_URL           e.g. https://saarthi.school
+ *   NEXT_PUBLIC_APP_URL           e.g. https://vidiyasetu.school
  *
  * Required in production (NODE_ENV=production):
  *   DATABASE_URL                  Postgres pooled connection (Supabase)
@@ -45,7 +45,7 @@ const startsWith = (prefix: string, key: string) =>
 const baseSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 
-  NEXT_PUBLIC_APP_URL: requiredString("NEXT_PUBLIC_APP_URL", "e.g. https://saarthi.school")
+  NEXT_PUBLIC_APP_URL: requiredString("NEXT_PUBLIC_APP_URL", "e.g. https://vidiyasetu.school")
     .pipe(z.string().url({ message: "NEXT_PUBLIC_APP_URL must be a valid URL" })),
 
   DATABASE_URL: optionalString(),
@@ -104,7 +104,7 @@ export function validateEnv(): Env {
       .join("\n");
     const banner =
       "\n══════════════════════════════════════════════════\n" +
-      "  Saarthi env validation failed\n" +
+      "  Vidiya Setu env validation failed\n" +
       "══════════════════════════════════════════════════\n";
     throw new Error(banner + issues + "\n");
   }
@@ -121,7 +121,7 @@ export function validateEnv(): Env {
     const missing = opts.filter(([k]) => isPlaceholder(process.env[k]));
     if (missing.length > 0) {
       console.warn(
-        "\n[saarthi:env] Demo mode active. Optional keys not set:\n" +
+        "\n[vidiyasetu:env] Demo mode active. Optional keys not set:\n" +
           missing.map(([k, why]) => `  • ${k} → ${why}`).join("\n") +
           "\n"
       );

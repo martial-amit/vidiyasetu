@@ -26,6 +26,17 @@ export interface HomeworkSubmissionDTO {
   studentId: string;
   status: HomeworkStatus;
   markedDoneAt: string | null;
+  /** Photo of the completed work uploaded by parent. */
+  submissionPhotoUrl?: string | null;
+  /** Optional parent note attached with the photo. */
+  submissionNote?: string | null;
+  /** Teacher review of the submission. */
+  teacherReview?: {
+    status: "APPROVED" | "NEEDS_REWORK";
+    comment?: string | null;
+    reviewedAt: string;
+    reviewerName: string;
+  } | null;
 }
 
 const HW: HomeworkDTO[] = [];
@@ -111,6 +122,9 @@ export function listHomeworkForStudent(studentId: string) {
         ...hw,
         status: isOverdue ? ("LATE" as HomeworkStatus) : sub.status,
         markedDoneAt: sub.markedDoneAt,
+        submissionPhotoUrl: sub.submissionPhotoUrl ?? null,
+        submissionNote: sub.submissionNote ?? null,
+        teacherReview: sub.teacherReview ?? null,
       };
     })
     .filter((x): x is NonNullable<typeof x> => !!x)
@@ -158,12 +172,45 @@ export function createHomework(input: CreateHomeworkInput): HomeworkDTO {
   return hw;
 }
 
-export function markSubmissionDone(homeworkId: string, studentId: string): HomeworkSubmissionDTO | null {
+export function markSubmissionDone(
+  homeworkId: string,
+  studentId: string,
+  opts?: { photoUrl?: string | null; note?: string | null }
+): HomeworkSubmissionDTO | null {
   const sub = SUB.find((s) => s.homeworkId === homeworkId && s.studentId === studentId);
   if (!sub) return null;
   sub.status = "SUBMITTED";
   sub.markedDoneAt = new Date().toISOString();
+  if (opts?.photoUrl !== undefined) sub.submissionPhotoUrl = opts.photoUrl;
+  if (opts?.note !== undefined) sub.submissionNote = opts.note;
+  // Submitting fresh wipes any prior teacher review (it's a new attempt).
+  sub.teacherReview = null;
   return sub;
+}
+
+export function reviewSubmission(input: {
+  homeworkId: string;
+  studentId: string;
+  status: "APPROVED" | "NEEDS_REWORK";
+  comment?: string | null;
+  reviewerName: string;
+}): HomeworkSubmissionDTO | null {
+  const sub = SUB.find((s) => s.homeworkId === input.homeworkId && s.studentId === input.studentId);
+  if (!sub) return null;
+  if (sub.status !== "SUBMITTED") return null;
+  sub.teacherReview = {
+    status: input.status,
+    comment: input.comment ?? null,
+    reviewedAt: new Date().toISOString(),
+    reviewerName: input.reviewerName,
+  };
+  // If teacher asks for rework, flip status back so the parent sees it again.
+  if (input.status === "NEEDS_REWORK") sub.status = "ASSIGNED";
+  return sub;
+}
+
+export function listSubmissionsForHomework(homeworkId: string) {
+  return SUB.filter((s) => s.homeworkId === homeworkId);
 }
 
 export function studentHomeworkSnapshot(studentId: string) {

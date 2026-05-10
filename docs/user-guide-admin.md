@@ -1,4 +1,4 @@
-# Saarthi · Admin user guide
+# Vidiya Setu · Admin user guide
 
 > **For school principals + office admins** · 5-minute read · Hindi + English
 
@@ -112,5 +112,5 @@ A. Settings → Users → Re-invite. New OTP goes to their phone.
 
 - `/help` page has FAQ + 6 video tutorials
 - WhatsApp +91 12345 67890 — actual engineer answers
-- Email `support@saarthi.school` for non-urgent
-- For data / privacy questions: `dpo@saarthi.school`
+- Email `support@vidiyasetu.school` for non-urgent
+- For data / privacy questions: `dpo@vidiyasetu.school`

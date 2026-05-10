@@ -27,7 +27,7 @@ export function HelpFab() {
   if (hidden) return null;
 
   const ctx = encodeURIComponent(
-    `Hi Saarthi team 🙏\n\nI'm on page: ${pathname}\nIssue: `
+    `Hi Vidiya Setu team 🙏\n\nI'm on page: ${pathname}\nIssue: `
   );
   const waUrl = `https://wa.me/${SUPPORT_PHONE}?text=${ctx}`;
 
@@ -73,7 +73,7 @@ export function HelpFab() {
                     <span className="size-1.5 rounded-full bg-emerald-500" />
                     Live · usually under 30 min
                   </div>
-                  <h3 className="mt-2 text-sm font-semibold">Kya help chahiye?</h3>
+                  <h3 className="mt-2 text-sm font-semibold">How can we help?</h3>
                 </div>
                 <button
                   onClick={() => setOpen(false)}
@@ -113,7 +113,7 @@ export function HelpFab() {
                 </Link>
               </div>
               <p className="mt-3 text-[10px] text-muted-foreground">
-                Hum ne aapka current page note kar liya — message me automatically context jayega.
+                We&apos;ve noted your current page — context goes through with the message automatically.
               </p>
             </motion.div>
           </>

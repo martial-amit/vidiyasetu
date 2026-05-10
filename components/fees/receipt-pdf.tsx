@@ -78,7 +78,7 @@ export function ReceiptDocument({ receipt }: { receipt: ReceiptDTO }) {
         {/* Header */}
         <View style={styles.topRow}>
           <View style={styles.logoBox}>
-            <Text style={styles.logoText}>SAARTHI</Text>
+            <Text style={styles.logoText}>VIDIYA_SETU</Text>
           </View>
           <View style={styles.schoolBlock}>
             <Text style={styles.schoolName}>{receipt.schoolName}</Text>
@@ -171,7 +171,7 @@ export function ReceiptDocument({ receipt }: { receipt: ReceiptDTO }) {
               <Text style={{ fontSize: 7, color: "#64748B", marginTop: 2 }}>verify</Text>
               {/* TODO(prod): real QR code via 'qrcode' lib; for now placeholder */}
             </View>
-            <Text style={styles.qrLabel}>saarthi.app/r/{receipt.receiptNo}</Text>
+            <Text style={styles.qrLabel}>vidiyasetu.app/r/{receipt.receiptNo}</Text>
           </View>
           <View style={styles.spacer} />
           <View style={styles.signature}>
@@ -203,7 +203,7 @@ interface PDFDownloadRenderArgs {
 
 /** Wraps PDFDownloadLink with our render — just a download trigger. */
 export function ReceiptDownloadLink({ receipt, className, children, fileName }: DownloadProps) {
-  const name = fileName ?? `Saarthi-Receipt-${receipt.receiptNo}.pdf`;
+  const name = fileName ?? `VidiyaSetu-Receipt-${receipt.receiptNo}.pdf`;
   const render = (args: PDFDownloadRenderArgs): React.ReactNode => {
     if (typeof children === "function") return children({ loading: args.loading });
     if (children != null) return children;

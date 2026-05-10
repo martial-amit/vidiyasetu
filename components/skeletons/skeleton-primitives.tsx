@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
- * Saarthi skeletons — uses a real shimmer (motion-driven gradient sweep)
+ * Vidiya Setu skeletons — uses a real shimmer (motion-driven gradient sweep)
  * instead of just opacity pulse. Respects prefers-reduced-motion.
  */
 type SkeletonProps = React.HTMLAttributes<HTMLDivElement>;

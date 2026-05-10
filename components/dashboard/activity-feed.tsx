@@ -2,11 +2,10 @@
 
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
 
 export interface ActivityRow {
   id: string;
-  icon: LucideIcon;
+  icon: React.ReactNode;
   text: React.ReactNode;
   timeAgo: string;
   tone?: "primary" | "success" | "violet" | "amber" | "rose";
@@ -23,26 +22,23 @@ const TONES: Record<NonNullable<ActivityRow["tone"]>, string> = {
 export function ActivityFeed({ rows }: { rows: ActivityRow[] }) {
   return (
     <ul className="space-y-3">
-      {rows.map((r, i) => {
-        const Icon = r.icon;
-        return (
-          <motion.li
-            key={r.id}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, delay: i * 0.04 }}
-            className="flex items-start gap-3"
-          >
-            <span className={cn("mt-0.5 grid size-7 shrink-0 place-items-center rounded-md", TONES[r.tone ?? "primary"])}>
-              <Icon className="size-3.5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm leading-snug text-foreground/85">{r.text}</div>
-              <div className="text-[11px] text-muted-foreground">{r.timeAgo}</div>
-            </div>
-          </motion.li>
-        );
-      })}
+      {rows.map((r, i) => (
+        <motion.li
+          key={r.id}
+          initial={{ opacity: 0, x: -8 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.4, delay: i * 0.04 }}
+          className="flex items-start gap-3"
+        >
+          <span className={cn("mt-0.5 grid size-7 shrink-0 place-items-center rounded-md", TONES[r.tone ?? "primary"])}>
+            {r.icon}
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-sm leading-snug text-foreground/85">{r.text}</div>
+            <div className="text-[11px] text-muted-foreground">{r.timeAgo}</div>
+          </div>
+        </motion.li>
+      ))}
     </ul>
   );
 }

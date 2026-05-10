@@ -182,7 +182,7 @@ async function main() {
       schoolId: school.id,
       firstName: "Demo",
       lastName: "Admin",
-      email: "demo@saarthi.app",
+      email: "demo@vidiyasetu.app",
       phone: "9999912345",
       role: UserRole.SCHOOL_ADMIN,
       avatarUrl: dicebear("demo-admin-sunrise"),

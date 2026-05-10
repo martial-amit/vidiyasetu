@@ -119,7 +119,7 @@ function bootstrap() {
     },
     {
       title: "Field Trip — Pinjore Gardens",
-      description: "Day trip with packed lunch. Grades 5-7 only. Permission slip on Saarthi.",
+      description: "Day trip with packed lunch. Grades 5-7 only. Permission slip on Vidiya Setu.",
       category: "FIELD_TRIP",
       startsAt: new Date(today.getTime() + 22 * ms + 7 * 3600000).toISOString(),
       endsAt: new Date(today.getTime() + 22 * ms + 18 * 3600000).toISOString(),
@@ -321,10 +321,24 @@ export function deleteEvent(eventId: string) {
   return true;
 }
 
+export class RsvpCapacityError extends Error {
+  constructor() {
+    super("Event is at capacity");
+    this.name = "RsvpCapacityError";
+  }
+}
+
 export function setRsvp(eventId: string, rsvp: EventRsvp) {
   const e = events.find((x) => x.id === eventId);
   if (!e) return null;
   const existing = e.rsvps.findIndex((r) => r.studentId === rsvp.studentId);
+  // Only enforce capacity for new GOING RSVPs — updates and downgrades
+  // (MAYBE/NOT_GOING) shouldn't be blocked.
+  if (existing < 0 && rsvp.status === "GOING" && typeof e.maxAttendees === "number") {
+    const goingCount = e.rsvps.filter((r) => r.status === "GOING").reduce((s, r) => s + 1 + (r.guests ?? 0), 0);
+    const incoming = 1 + (rsvp.guests ?? 0);
+    if (goingCount + incoming > e.maxAttendees) throw new RsvpCapacityError();
+  }
   if (existing >= 0) e.rsvps[existing] = rsvp;
   else e.rsvps.push(rsvp);
   e.updatedAt = now();

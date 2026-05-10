@@ -37,7 +37,7 @@ export function DashboardMockup() {
           <div className="ml-3 hidden flex-1 items-center justify-center sm:flex">
             <div className="flex w-2/3 items-center gap-2 rounded-md bg-secondary px-3 py-1 text-xs text-muted-foreground">
               <span className="size-3 rounded-full bg-primary/40" />
-              app.saarthi.school / dashboard
+              app.vidiyasetu.school / dashboard
             </div>
           </div>
         </div>
@@ -74,7 +74,7 @@ export function DashboardMockup() {
             </div>
             <div className="mt-6 rounded-xl border bg-secondary/50 p-3">
               <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Aaj
+                Today
               </div>
               <div className="mt-1 text-lg font-semibold leading-none">
                 <NumberCounter to={847} />
@@ -128,9 +128,9 @@ export function DashboardMockup() {
                   Live Activity
                 </div>
                 <div className="space-y-2">
-                  <ActivityRow icon={<CalendarCheck className="size-3" />} text="Class 6-A ki attendance ho gayi" tone="success" />
-                  <ActivityRow icon={<MessageSquare className="size-3" />} text="42 parents ko WhatsApp msg sent" tone="primary" />
-                  <ActivityRow icon={<IndianRupee className="size-3" />} text="Rohit Sharma ne ₹4,500 fees pay ki" tone="amber" />
+                  <ActivityRow icon={<CalendarCheck className="size-3" />} text="Class 6-A attendance marked" tone="success" />
+                  <ActivityRow icon={<MessageSquare className="size-3" />} text="WhatsApp message sent to 42 parents" tone="primary" />
+                  <ActivityRow icon={<IndianRupee className="size-3" />} text="Rohit Sharma paid ₹4,500 in fees" tone="amber" />
                 </div>
               </div>
               <div className="rounded-xl border bg-gradient-to-br from-primary/8 to-primary/2 p-3">
@@ -174,19 +174,19 @@ export function DashboardMockup() {
               <MessageSquare className="size-3.5" />
             </span>
             <div>
-              <div className="text-[10px] font-semibold leading-none">Saarthi</div>
+              <div className="text-[10px] font-semibold leading-none">Vidiya Setu</div>
               <div className="mt-1 text-[8px] text-emerald-700/80">via WhatsApp</div>
             </div>
           </div>
           <div className="mt-2 space-y-1.5">
             <div className="rounded-2xl rounded-tl-sm bg-white px-2 py-1.5 text-[9px] leading-tight shadow-soft-sm">
-              Namaste! Aapke beta Aarav aaj school nahi aaye.
+              Hello! Your son Aarav was absent today.
             </div>
             <div className="rounded-2xl rounded-tl-sm bg-white px-2 py-1.5 text-[9px] leading-tight shadow-soft-sm">
-              Fees ₹4,500 due 15 Jan ko. Pay karein 👇
+              Fees ₹4,500 due on 15 Jan. Pay here 👇
             </div>
             <div className="ml-auto w-fit rounded-2xl rounded-br-sm bg-emerald-500 px-2 py-1.5 text-[9px] leading-tight text-white">
-              Theek hai 🙏
+              Got it 🙏
             </div>
           </div>
         </div>

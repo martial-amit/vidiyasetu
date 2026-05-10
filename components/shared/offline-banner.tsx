@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CloudOff, Signal, SignalLow } from "lucide-react";
+import { CloudOff, Signal } from "lucide-react";
 import { useOnlineStatus } from "@/lib/use-online-status";
 
 /**
@@ -15,7 +15,7 @@ import { useOnlineStatus } from "@/lib/use-online-status";
  * silent than wave a false alarm.
  */
 export function OfflineBanner() {
-  const { online, slow, effectiveType } = useOnlineStatus();
+  const { online } = useOnlineStatus();
   const [recentlyBack, setRecentlyBack] = React.useState(false);
 
   // Show a 3s "Back online" pill so the user gets a confirmation that
@@ -34,7 +34,7 @@ export function OfflineBanner() {
     }
   }, [online]);
 
-  const visible = !online || slow || recentlyBack;
+  const visible = !online || recentlyBack;
 
   return (
     <AnimatePresence>
@@ -50,30 +50,20 @@ export function OfflineBanner() {
           className={
             !online
               ? "sticky top-0 z-50 flex items-center justify-center gap-2 bg-rose-600 px-3 py-1.5 text-[12px] font-medium text-white shadow-soft-md"
-              : recentlyBack
-                ? "sticky top-0 z-50 flex items-center justify-center gap-2 bg-emerald-600 px-3 py-1.5 text-[12px] font-medium text-white shadow-soft-md"
-                : "sticky top-0 z-50 flex items-center justify-center gap-2 bg-amber-500 px-3 py-1.5 text-[12px] font-medium text-amber-950 shadow-soft-md"
+              : "sticky top-0 z-50 flex items-center justify-center gap-2 bg-emerald-600 px-3 py-1.5 text-[12px] font-medium text-white shadow-soft-md"
           }
         >
           {!online ? (
             <>
               <CloudOff className="size-3.5" aria-hidden />
               <span>
-                Offline — aapke changes phone me save ho rahe hain. Sync hote hi auto-upload ho jayenge.
+                You&apos;re offline — your changes are saved locally and will sync automatically when you&apos;re back online.
               </span>
-            </>
-          ) : recentlyBack ? (
-            <>
-              <Signal className="size-3.5" aria-hidden />
-              <span>Back online — syncing your changes.</span>
             </>
           ) : (
             <>
-              <SignalLow className="size-3.5" aria-hidden />
-              <span>
-                Slow connection ({effectiveType?.toUpperCase() ?? "low"}) — Lite mode is on for a smoother
-                experience.
-              </span>
+              <Signal className="size-3.5" aria-hidden />
+              <span>Back online — syncing your changes.</span>
             </>
           )}
         </motion.div>

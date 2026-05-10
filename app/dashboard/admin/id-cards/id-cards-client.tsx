@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { Download, IdCard, Palette, Printer, QrCode, Sparkles } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -9,9 +10,17 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/dashboard/page-header";
-import { IdCardBulkDownload, type IdCardConfig } from "@/components/id-cards/id-card-pdf";
+import type { IdCardConfig } from "@/components/id-cards/id-card-pdf";
 import { cn } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
+
+// @react-pdf/renderer pulls in pdfkit which has Node-style streams that blow
+// up the dev server during SSR/HMR. Loading it client-only keeps the page
+// stable; the button shows a tiny placeholder for a beat before hydration.
+const IdCardBulkDownload = dynamic(
+  () => import("@/components/id-cards/id-card-pdf").then((m) => m.IdCardBulkDownload),
+  { ssr: false }
+);
 
 interface StudentLite {
   id: string;
@@ -143,7 +152,7 @@ export function IdCardsClient({ classes, allStudents }: Props) {
                 "mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-soft-sm transition-colors hover:bg-primary/90 disabled:opacity-50",
                 selectedStudents.length === 0 && "pointer-events-none opacity-50"
               )}
-              fileName={`Saarthi-ID-Cards-${schoolName.split(",")[0]?.replace(/\s+/g, "-")}.pdf`}
+              fileName={`VidiyaSetu-ID-Cards-${schoolName.split(",")[0]?.replace(/\s+/g, "-")}.pdf`}
             >
               {({ loading }) => (
                 <>

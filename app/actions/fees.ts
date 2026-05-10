@@ -8,12 +8,17 @@ import {
   deleteStructure as deleteStructureMock,
   FeeCollectionError,
   getReceipt,
+  listRefunds as listRefundsMock,
   markRazorpayPaid,
+  processRefund as processRefundMock,
+  RefundError,
   type CollectInput,
   type CreateStructureInput,
   type FeePaymentDTO,
   type FeeStructureDTO,
+  type PaymentMethod,
   type ReceiptDTO,
+  type RefundDTO,
 } from "@/lib/fees-store";
 import { listStudents } from "@/lib/mock-store";
 import { enqueue } from "@/lib/whatsapp/service";
@@ -130,7 +135,7 @@ export async function sendPaymentLinkWhatsApp(input: {
   if (!stu) return { ok: false };
   const primary = stu.parents.find((p) => p.isPrimary) ?? stu.parents[0];
   if (!primary) return { ok: false };
-  const link = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://app.saarthi.school"}/pay/${input.orderId}`;
+  const link = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://app.vidiyasetu.school"}/pay/${input.orderId}`;
   enqueue({
     to: primary.phone,
     template: "payment_link",
@@ -197,3 +202,44 @@ export async function generateTaxCertificate(studentId: string, financialYear: s
     issuedAt: new Date().toISOString(),
   };
 }
+
+// ------------ Refunds ---------------------------------------------------
+
+export interface RefundInput {
+  receiptId: string;
+  amountRupees: number;
+  reason: string;
+  method: PaymentMethod;
+  reference?: string;
+  refundedBy: string;
+  revertPayment: boolean;
+}
+
+export async function processRefundAction(
+  input: RefundInput
+): Promise<{ ok: true; refund: RefundDTO } | { ok: false; reason: string }> {
+  try {
+    const refund = processRefundMock({
+      receiptId: input.receiptId,
+      amount: Math.round(input.amountRupees * 100),
+      reason: input.reason,
+      method: input.method,
+      reference: input.reference ?? null,
+      refundedBy: input.refundedBy,
+      revertPayment: input.revertPayment,
+    });
+    revalidatePath("/dashboard/admin/fees");
+    revalidatePath("/dashboard/admin/fees/collection");
+    revalidatePath("/dashboard/admin/fees/reports");
+    revalidatePath("/dashboard/parent/fees");
+    return { ok: true, refund };
+  } catch (err) {
+    if (err instanceof RefundError) return { ok: false, reason: err.message };
+    return { ok: false, reason: "Refund processing failed" };
+  }
+}
+
+export async function listRefundsAction(opts?: { studentId?: string }): Promise<RefundDTO[]> {
+  return listRefundsMock(opts);
+}
+

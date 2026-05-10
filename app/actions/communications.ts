@@ -17,10 +17,6 @@ import {
 } from "@/lib/whatsapp";
 import { listClasses, listStudents } from "@/lib/mock-store";
 
-function tinyDelay(ms = 220) {
-  return new Promise<void>((r) => setTimeout(r, ms + Math.random() * 200));
-}
-
 export interface BroadcastTarget {
   audience: "ALL" | "PARENTS" | "TEACHERS" | "CLASS";
   classIds?: string[];
@@ -30,7 +26,6 @@ export async function previewBroadcast(target: BroadcastTarget): Promise<{
   recipientCount: number;
   sample: { name: string; phone: string }[];
 }> {
-  await tinyDelay(120);
   if (target.audience === "TEACHERS") {
     return {
       recipientCount: 4,
@@ -60,7 +55,6 @@ export async function sendBroadcast(input: {
   variables: Record<string, string>;
   target: BroadcastTarget;
 }): Promise<{ queued: number }> {
-  await tinyDelay();
   const all = listStudents({ pageSize: 5000 }).rows;
   const target_ids = input.target.classIds ?? [];
   let recipients: { studentName: string; parentName: string; phone: string }[] = [];

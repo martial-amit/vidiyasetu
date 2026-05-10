@@ -99,9 +99,9 @@ export function sweep() {
   }
 }
 
-if (typeof globalThis !== "undefined" && !(globalThis as { __saarthi_rl_swept?: boolean }).__saarthi_rl_swept) {
+if (typeof globalThis !== "undefined" && !(globalThis as { __vidiyasetu_rl_swept?: boolean }).__vidiyasetu_rl_swept) {
   setInterval(sweep, 5 * 60_000).unref?.();
-  (globalThis as { __saarthi_rl_swept?: boolean }).__saarthi_rl_swept = true;
+  (globalThis as { __vidiyasetu_rl_swept?: boolean }).__vidiyasetu_rl_swept = true;
 }
 
 /** Pull a stable client IP from common headers; falls back to "unknown". */

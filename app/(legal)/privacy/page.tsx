@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Privacy policy",
-  description: "How Saarthi handles personal data — DPDP Act 2023 compliant.",
+  description: "How Vidiya Setu handles personal data — DPDP Act 2023 compliant.",
 };
 
 export default function PrivacyPage() {
@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       <h1>Privacy policy</h1>
       <p className="lead">
         Indian schools handle some of the most sensitive data in the country — names, phones,
-        photos, attendance, exam scores of minors. Saarthi is built with that responsibility
+        photos, attendance, exam scores of minors. Vidiya Setu is built with that responsibility
         in mind. This policy is compliant with the Digital Personal Data Protection Act, 2023.
       </p>
       <p className="text-xs text-muted-foreground">Last updated: 1 January 2026 · Version 1.3</p>
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
           from students, parents and staff.
         </li>
         <li>
-          <strong>Saarthi is a Data Processor</strong> — we host and process data on the
+          <strong>Vidiya Setu is a Data Processor</strong> — we host and process data on the
           school&apos;s behalf, under a contract.
         </li>
       </ul>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
       <h2>3. What we DON&apos;T collect</h2>
       <ul>
         <li>Health records beyond blood group (provided voluntarily)</li>
-        <li>Biometrics, location tracking, or browsing behaviour outside Saarthi</li>
+        <li>Biometrics, location tracking, or browsing behaviour outside Vidiya Setu</li>
         <li>Card details — Razorpay holds those, we never see them</li>
       </ul>
 
@@ -90,12 +90,12 @@ export default function PrivacyPage() {
       </ul>
       <p>
         Submit requests to the school admin. If the school doesn&apos;t respond within 30 days,
-        write to our DPO at <a href="mailto:dpo@saarthi.school">dpo@saarthi.school</a>.
+        write to our DPO at <a href="mailto:dpo@vidiyasetu.school">dpo@vidiyasetu.school</a>.
       </p>
 
       <h2>8. Retention</h2>
       <p>
-        While the school is on Saarthi: as long as you say. After cancellation: 60 days for
+        While the school is on Vidiya Setu: as long as you say. After cancellation: 60 days for
         export, then hard-delete unless we&apos;re required by law (e.g. financial records under
         the IT Act for 7 years).
       </p>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
 
       <h2>10. Children</h2>
       <p>
-        Saarthi processes minors&apos; data only on the lawful basis that the school provides
+        Vidiya Setu processes minors&apos; data only on the lawful basis that the school provides
         education to them. Parental consent is collected by the school, not by us directly.
       </p>
 
@@ -122,9 +122,9 @@ export default function PrivacyPage() {
 
       <h2>12. Contact</h2>
       <p>
-        Data Protection Officer: <a href="mailto:dpo@saarthi.school">dpo@saarthi.school</a><br />
+        Data Protection Officer: <a href="mailto:dpo@vidiyasetu.school">dpo@vidiyasetu.school</a><br />
         Grievance Officer (per DPDP): listed on{" "}
-        <a href="https://saarthi.school/help">/help</a>.
+        <a href="https://vidiyasetu.school/help">/help</a>.
       </p>
     </>
   );

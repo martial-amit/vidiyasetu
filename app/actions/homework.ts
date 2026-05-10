@@ -5,20 +5,17 @@ import {
   createHomework as createHomeworkMock,
   listHomeworkForStudent,
   listHomeworkForTeacher,
+  listSubmissionsForHomework,
   markSubmissionDone,
+  reviewSubmission,
   type CreateHomeworkInput,
 } from "@/lib/homework-store";
-import { listStudents } from "@/lib/mock-store";
+import { getStudent, listStudents } from "@/lib/mock-store";
 import { enqueue, isAutoTriggerEnabled } from "@/lib/whatsapp";
-
-function tinyDelay(ms = 280) {
-  return new Promise<void>((r) => setTimeout(r, ms + Math.random() * 200));
-}
 
 export async function createHomeworkAction(
   input: CreateHomeworkInput & { sendWhatsApp?: boolean }
 ) {
-  await tinyDelay();
   const hw = createHomeworkMock(input);
 
   if (input.sendWhatsApp && isAutoTriggerEnabled("homework_new")) {
@@ -45,11 +42,63 @@ export async function createHomeworkAction(
   return hw;
 }
 
-export async function markHomeworkDone(homeworkId: string, studentId: string) {
-  await tinyDelay(150);
-  const sub = markSubmissionDone(homeworkId, studentId);
+export async function markHomeworkDone(
+  homeworkId: string,
+  studentId: string,
+  opts?: { photoUrl?: string | null; note?: string | null }
+) {
+  const sub = markSubmissionDone(homeworkId, studentId, opts);
+  // Notify the assigning teacher via WhatsApp queue (if auto-trigger enabled).
+  if (sub && isAutoTriggerEnabled("homework_new")) {
+    const stu = getStudent(studentId);
+    if (stu) {
+      enqueue({
+        to: "9876500001", // teacher demo phone — wired to real teacher row in DB path
+        template: "homework_new",
+        variables: {
+          studentName: stu.fullName,
+          subject: "Homework",
+          title: "Submission received",
+          dueDate: new Date().toISOString(),
+        },
+        category: "homework",
+      });
+    }
+  }
+  revalidatePath("/dashboard/parent/homework");
+  revalidatePath("/dashboard/teacher/homework");
+  return sub;
+}
+
+export async function reviewHomeworkSubmission(input: {
+  homeworkId: string;
+  studentId: string;
+  status: "APPROVED" | "NEEDS_REWORK";
+  comment?: string;
+  reviewerName: string;
+}) {
+  const sub = reviewSubmission({
+    homeworkId: input.homeworkId,
+    studentId: input.studentId,
+    status: input.status,
+    comment: input.comment ?? null,
+    reviewerName: input.reviewerName,
+  });
+  revalidatePath("/dashboard/teacher/homework");
   revalidatePath("/dashboard/parent/homework");
   return sub;
+}
+
+export async function listHomeworkSubmissions(homeworkId: string) {
+  const subs = listSubmissionsForHomework(homeworkId);
+  return subs.map((s) => {
+    const stu = getStudent(s.studentId);
+    return {
+      ...s,
+      studentName: stu?.fullName ?? "Unknown",
+      studentAvatar: stu?.avatarUrl ?? null,
+    };
+  });
 }
 
 export async function loadTeacherHomework() {

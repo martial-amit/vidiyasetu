@@ -1,4 +1,4 @@
-# Saarthi launch checklist
+# Vidiya Setu launch checklist
 
 Run this once per customer onboarding. Each item should be ✅ before the school admin gets the welcome WhatsApp.
 
@@ -24,7 +24,7 @@ Run this once per customer onboarding. Each item should be ✅ before the school
 
 ## Day 1 — bulk import + teachers
 
-- [ ] Admin uploads student Excel (Saarthi template) → handle any errors live
+- [ ] Admin uploads student Excel (Vidiya Setu template) → handle any errors live
 - [ ] Add teachers via Settings → Users → Invite via OTP
 - [ ] Each teacher logs in and confirms attendance + homework views work
 - [ ] First admission notice broadcast (welcome_parent template)
@@ -68,7 +68,7 @@ These are checked once when first deploying to a new customer's prod (most schoo
 ### Supabase
 
 - [ ] Project created in `ap-south-1`
-- [ ] Storage bucket `saarthi-public` exists, policy public-read
+- [ ] Storage bucket `vidiyasetu-public` exists, policy public-read
 - [ ] Database row count seeded via `pnpm db:push && pnpm db:seed` (or `seed:demo` for trials)
 - [ ] Daily backups enabled (Supabase Settings → Database → Backups)
 - [ ] Point-in-time recovery on (Pro plan)
@@ -79,7 +79,7 @@ These are checked once when first deploying to a new customer's prod (most schoo
 - [ ] Phone (with OTP) + Email enabled as auth methods
 - [ ] Sign-in URL = `/sign-in`, sign-up URL = `/sign-up`, after-sign-in = `/dashboard`
 - [ ] Public metadata schema includes `schoolId` and `role` (populated via onboarding)
-- [ ] Clerk webhook to Saarthi (optional) for user sync events
+- [ ] Clerk webhook to Vidiya Setu (optional) for user sync events
 
 ### Razorpay
 
@@ -92,7 +92,7 @@ These are checked once when first deploying to a new customer's prod (most schoo
 ### AiSensy
 
 - [ ] All 10 templates approved (status = LIVE in dashboard)
-- [ ] API key in Saarthi env
+- [ ] API key in Vidiya Setu env
 - [ ] Sender phone is DLT-registered (for SMS fallback)
 - [ ] Test broadcast of welcome_parent successful
 
@@ -108,7 +108,7 @@ These are checked once when first deploying to a new customer's prod (most schoo
 - [ ] Sentry DSN configured (or noted as TODO)
 - [ ] PostHog project configured (or noted as TODO)
 - [ ] `/api/health` set as a Vercel deploy gate
-- [ ] Status page at `status.saarthi.school` mentions this customer's region
+- [ ] Status page at `status.vidiyasetu.school` mentions this customer's region
 - [ ] On-call rotation knows the customer's name
 
 ## Day-of-launch
@@ -130,7 +130,7 @@ These are checked once when first deploying to a new customer's prod (most schoo
 ## Sign-off
 
 - [ ] Admin marks "Ready for parents" in Settings → Subscription → Promote to live
-- [ ] Saarthi-facing internal CRM updated with launch date
+- [ ] VidiyaSetu-facing internal CRM updated with launch date
 - [ ] Customer added to monthly health-check rotation
 - [ ] Marketing — request testimonial / case study at Day 60 if engagement is good
 

@@ -43,6 +43,31 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Strip console.* in prod builds (keeps console.error for real bugs).
+  compiler: isProd ? { removeConsole: { exclude: ["error", "warn"] } } : undefined,
+  // The single biggest dev-mode + bundle-size win for this codebase.
+  // - lucide-react: 1000+ icon barrel; per-icon tree-shake makes route compiles much faster
+  // - framer-motion: 99 callsites; pulls only the used motion features
+  // - @tanstack/react-query, date-fns, recharts: same story, big barrels
+  experimental: {
+    optimizePackageImports: [
+      "lucide-react",
+      "framer-motion",
+      "@tanstack/react-query",
+      "date-fns",
+      "recharts",
+      "@radix-ui/react-icons",
+    ],
+    // Keep dynamic Server Component results in the Router Cache for 60s, static
+    // for 5 min — makes back/forward and re-navigation feel instant.
+    staleTimes: { dynamic: 60, static: 300 },
+  },
+  // Hold compiled pages in memory longer in dev so re-visiting a route doesn't
+  // recompile from scratch.
+  onDemandEntries: {
+    maxInactiveAge: 1000 * 60 * 5,
+    pagesBufferLength: 8,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

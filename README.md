@@ -1,4 +1,4 @@
-# Saarthi
+# Vidiya Setu
 
 > School chalana ab simple hai.
 
@@ -30,7 +30,7 @@ Open http://localhost:3000.
 
 ### Demo mode (no API keys)
 
-Saarthi degrades gracefully when third-party keys are missing:
+Vidiya Setu degrades gracefully when third-party keys are missing:
 
 | Service       | Without keys                                  |
 | ------------- | --------------------------------------------- |
@@ -127,7 +127,7 @@ CRON_SECRET           (auths /api/cron/* callbacks)
 
 ## Contribute
 
-This is the Saarthi mono-repo. Conventions live in `CLAUDE.md`.
+This is the Vidiya Setu mono-repo. Conventions live in `CLAUDE.md`.
 
 ```
 - Three-click rule: any common task ≤ 3 taps from home

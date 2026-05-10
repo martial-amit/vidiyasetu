@@ -26,7 +26,7 @@ interface LocaleContextValue {
 
 const LocaleContext = React.createContext<LocaleContextValue | null>(null);
 
-const STORAGE_KEY = "vidyasetu:locale";
+const STORAGE_KEY = "vidiyasetu:locale";
 
 function readStoredLocale(): Locale | null {
   if (typeof window === "undefined") return null;

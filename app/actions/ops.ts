@@ -122,7 +122,7 @@ export async function opsStartImpersonation(input: { schoolId: string; schoolNam
     throw new Error("A reason (≥ 5 chars) is required so the audit log is meaningful.");
   }
   const entry = recordImpersonation({
-    superAdminEmail: user.email ?? "ops@saarthi",
+    superAdminEmail: user.email ?? "ops@vidiyasetu",
     schoolId: input.schoolId,
     schoolName: input.schoolName,
     reason: input.reason,

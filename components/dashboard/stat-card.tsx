@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import type { LucideIcon } from "lucide-react";
 
 interface StatCardProps {
-  icon: LucideIcon;
+  icon: LucideIcon | React.ReactNode;
   label: string;
   value: number;
   format?: (n: number) => string;
@@ -31,7 +31,7 @@ const TONES: Record<NonNullable<StatCardProps["tone"]>, { iconBg: string; spark:
 };
 
 export function StatCard({
-  icon: Icon,
+  icon,
   label,
   value,
   format,
@@ -45,6 +45,11 @@ export function StatCard({
 }: StatCardProps) {
   const t = TONES[tone];
   const positive = trend?.positive ?? (trend?.value ?? 0) >= 0;
+  const iconNode = React.isValidElement(icon)
+    ? icon
+    : typeof icon === "function"
+      ? React.createElement(icon as LucideIcon, { className: "size-4" })
+      : icon;
 
   return (
     <motion.div
@@ -55,7 +60,7 @@ export function StatCard({
     >
       <div className="flex items-start justify-between">
         <span className={cn("grid size-9 place-items-center rounded-lg", t.iconBg)}>
-          <Icon className="size-4" />
+          {iconNode}
         </span>
         {trend && (
           <span

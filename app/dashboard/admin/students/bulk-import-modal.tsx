@@ -185,7 +185,7 @@ export function BulkImportModal({ open, onOpenChange, classes }: Props) {
     const ws = XLSX.utils.aoa_to_sheet([headers, ...sample]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Students");
-    XLSX.writeFile(wb, "saarthi-students-template.xlsx");
+    XLSX.writeFile(wb, "vidiyasetu-students-template.xlsx");
   }
 
   const validRows = rows.filter((r) => r.errors.length === 0);

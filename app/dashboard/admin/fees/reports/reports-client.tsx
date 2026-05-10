@@ -9,16 +9,41 @@ import {
   Download,
   FileText,
   IndianRupee,
+  Loader2,
   MessageCircle,
+  RotateCcw,
   TrendingUp,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NumberCounter } from "@/components/animations";
-import { sendDefaulterReminders } from "@/app/actions/fees";
+import { processRefundAction, sendDefaulterReminders } from "@/app/actions/fees";
 import { toast } from "@/components/ui/toast";
 import { cn, formatINR, formatDate } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import type { PaymentMethod, RefundDTO } from "@/lib/fees-store";
+
+interface RefundableReceipt {
+  id: string;
+  receiptNo: string;
+  studentName: string;
+  className: string | null;
+  collectedAt: string;
+  amount: number;
+  method: PaymentMethod;
+  refundedSoFar: number;
+}
 
 interface Props {
   monthly: { month: string; amount: number; count: number }[];
@@ -33,9 +58,11 @@ interface Props {
     paidAmount: number;
     lastPaidAt: string | null;
   }[];
+  refunds: RefundDTO[];
+  refundableReceipts: RefundableReceipt[];
 }
 
-export function ReportsClient({ monthly, classWise, aging, defaulters }: Props) {
+export function ReportsClient({ monthly, classWise, aging, defaulters, refunds, refundableReceipts }: Props) {
   const totalRevenue = monthly.reduce((s, m) => s + m.amount, 0);
   const lastMonth = monthly[monthly.length - 1]?.amount ?? 0;
   const prevMonth = monthly[monthly.length - 2]?.amount ?? 0;
@@ -259,7 +286,304 @@ export function ReportsClient({ monthly, classWise, aging, defaulters }: Props) 
           </table>
         </div>
       </section>
+
+      <RefundsSection refunds={refunds} refundableReceipts={refundableReceipts} />
     </div>
+  );
+}
+
+// ----- Refunds ----------------------------------------------------------
+
+function RefundsSection({
+  refunds,
+  refundableReceipts,
+}: {
+  refunds: RefundDTO[];
+  refundableReceipts: RefundableReceipt[];
+}) {
+  const router = useRouter();
+  const [selected, setSelected] = React.useState<RefundableReceipt | null>(null);
+  const [search, setSearch] = React.useState("");
+
+  const filtered = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return refundableReceipts.slice(0, 10);
+    return refundableReceipts
+      .filter(
+        (r) =>
+          r.receiptNo.toLowerCase().includes(q) ||
+          r.studentName.toLowerCase().includes(q) ||
+          (r.className ?? "").toLowerCase().includes(q)
+      )
+      .slice(0, 12);
+  }, [search, refundableReceipts]);
+
+  const totalRefunded = refunds.reduce((s, r) => s + r.amount, 0);
+
+  return (
+    <section className="rounded-2xl border bg-card p-5 shadow-soft-sm">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+            <RotateCcw className="size-4 text-rose-600" />
+            Refunds
+            <Badge variant="outline" className="rounded-full text-[10px]">
+              {refunds.length} processed
+            </Badge>
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {formatINR(totalRefunded / 100)} refunded all-time. Receipt search karein, refund process karein.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        {/* Refundable receipts (initiate refund) */}
+        <div>
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by receipt #, student, class..."
+            className="mb-2 h-9 text-sm"
+          />
+          {filtered.length === 0 ? (
+            <div className="rounded-lg border border-dashed bg-secondary/30 px-4 py-8 text-center text-xs text-muted-foreground">
+              Koi refundable receipt nahi mili.
+            </div>
+          ) : (
+            <ul className="divide-y rounded-lg border bg-background">
+              {filtered.map((r) => {
+                const remaining = r.amount - r.refundedSoFar;
+                return (
+                  <li
+                    key={r.id}
+                    className="flex items-center justify-between gap-3 px-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-muted-foreground">#{r.receiptNo}</span>
+                        <span className="text-sm font-medium">{r.studentName}</span>
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                        {r.className ?? "—"} · {formatDate(r.collectedAt, { short: true })} · {r.method}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-semibold tabular-nums">{formatINR(remaining / 100)}</div>
+                      <button
+                        onClick={() => setSelected(r)}
+                        className="mt-0.5 text-[11px] font-medium text-rose-600 hover:underline"
+                      >
+                        Refund →
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        {/* Recent refunds log */}
+        <div>
+          <div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            Recent refunds
+          </div>
+          {refunds.length === 0 ? (
+            <div className="rounded-lg border border-dashed bg-secondary/30 px-4 py-8 text-center text-xs text-muted-foreground">
+              Abhi koi refund process nahi hua hai.
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {refunds.slice(0, 6).map((r) => (
+                <li key={r.id} className="rounded-lg border bg-background p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium">{r.studentName}</span>
+                    <span className="text-sm font-semibold tabular-nums text-rose-600">
+                      −{formatINR(r.amount / 100)}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                    {r.reason} · {r.method} · {formatDate(r.refundedAt, { short: true })}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <RefundDialog
+        receipt={selected}
+        onClose={() => setSelected(null)}
+        onDone={() => {
+          setSelected(null);
+          router.refresh();
+        }}
+      />
+    </section>
+  );
+}
+
+const REFUND_METHODS: PaymentMethod[] = ["CASH", "UPI", "RAZORPAY", "NETBANKING", "CHEQUE"];
+
+function RefundDialog({
+  receipt,
+  onClose,
+  onDone,
+}: {
+  receipt: RefundableReceipt | null;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [amount, setAmount] = React.useState("");
+  const [reason, setReason] = React.useState("");
+  const [method, setMethod] = React.useState<PaymentMethod>("UPI");
+  const [reference, setReference] = React.useState("");
+  const [revertPayment, setRevertPayment] = React.useState(false);
+
+  React.useEffect(() => {
+    if (receipt) {
+      setAmount(((receipt.amount - receipt.refundedSoFar) / 100).toString());
+      setReason("");
+      setReference("");
+      setMethod(receipt.method ?? "UPI");
+      setRevertPayment(false);
+    }
+  }, [receipt]);
+
+  const refundMutation = useMutation({
+    mutationFn: processRefundAction,
+    onSuccess: (r) => {
+      if (r.ok) {
+        toast.success(`Refund of ${formatINR(r.refund.amount / 100)} processed`, {
+          description: revertPayment ? "Payment dues wapas open kar di." : "Receipt updated.",
+        });
+        onDone();
+      } else {
+        toast.error(r.reason);
+      }
+    },
+    onError: () => toast.error("Refund fail"),
+  });
+
+  const remaining = receipt ? receipt.amount - receipt.refundedSoFar : 0;
+  const amountPaise = Math.round(Number(amount || 0) * 100);
+  const valid =
+    !!receipt &&
+    amountPaise > 0 &&
+    amountPaise <= remaining &&
+    reason.trim().length >= 3 &&
+    !refundMutation.isPending;
+
+  return (
+    <Dialog open={!!receipt} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Process refund</DialogTitle>
+          <DialogDescription>
+            Receipt #{receipt?.receiptNo} · {receipt?.studentName} · {formatINR((receipt?.amount ?? 0) / 100)}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          <div>
+            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              Amount (₹)
+            </label>
+            <Input
+              type="number"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              max={remaining / 100}
+              min={1}
+              className="mt-1"
+            />
+            <div className="mt-1 text-[11px] text-muted-foreground">
+              Max refundable: {formatINR(remaining / 100)}
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Reason</label>
+            <Input
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g., Withdrawal in Q2 · transport bus change"
+              className="mt-1"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Method</label>
+              <Select value={method} onValueChange={(v) => setMethod(v as PaymentMethod)}>
+                <SelectTrigger className="mt-1 h-9">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {REFUND_METHODS.map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {m}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Reference
+              </label>
+              <Input
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+                placeholder="UPI ref / cheque no"
+                className="mt-1"
+              />
+            </div>
+          </div>
+
+          <label className="flex cursor-pointer items-start gap-2 rounded-lg border bg-secondary/40 p-3">
+            <input
+              type="checkbox"
+              checked={revertPayment}
+              onChange={(e) => setRevertPayment(e.target.checked)}
+              className="mt-0.5 size-4 rounded"
+            />
+            <div className="flex-1">
+              <div className="text-sm font-medium">Revert payment to PENDING</div>
+              <div className="mt-0.5 text-[11px] text-muted-foreground">
+                Underlying fee dues wapas open ho jayenge — student fir se pay karna hoga. Adjustment ke liye uncheck rakhein.
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="ghost" onClick={onClose} disabled={refundMutation.isPending}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() =>
+              receipt &&
+              refundMutation.mutate({
+                receiptId: receipt.id,
+                amountRupees: Number(amount),
+                reason,
+                method,
+                reference: reference.trim() || undefined,
+                refundedBy: "Harpreet Singh",
+                revertPayment,
+              })
+            }
+            disabled={!valid}
+            variant="destructive"
+            className="min-w-32"
+          >
+            {refundMutation.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
+            Process refund
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

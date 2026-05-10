@@ -53,7 +53,7 @@ const FAQS = [
   },
   {
     q: "Internet nahi hai to attendance kaise mark karein?",
-    a: "Saarthi offline-first hai. Internet na ho to bhi attendance mark karein — local me save ho jata hai. Net wapas aate hi automatically sync ho jata hai.",
+    a: "Vidiya Setu offline-first hai. Internet na ho to bhi attendance mark karein — local me save ho jata hai. Net wapas aate hi automatically sync ho jata hai.",
   },
   {
     q: "Data ka backup kaise milega?",
@@ -89,7 +89,7 @@ export function HelpClient() {
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary text-primary-foreground">
             <Sparkles className="size-4" />
           </span>
-          Saarthi
+          Vidiya Setu
         </Link>
         <h1 className="mt-6 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
           Help & support
@@ -226,7 +226,7 @@ export function HelpClient() {
                 WhatsApp se seedha humse baat karein
               </h3>
               <p className="mt-2 max-w-md text-balance text-sm text-muted-foreground">
-                No tickets, no email queue. Saarthi team WhatsApp pe respond karti hai — Hindi ya English me, jo aapko comfortable lage.
+                No tickets, no email queue. Vidiya Setu team WhatsApp pe respond karti hai — Hindi ya English me, jo aapko comfortable lage.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <Button asChild size="lg" className="bg-emerald-500 text-white hover:bg-emerald-600">
@@ -235,18 +235,18 @@ export function HelpClient() {
                   </a>
                 </Button>
                 <Button asChild variant="outline" size="lg">
-                  <a href="mailto:hello@saarthi.school">Email support</a>
+                  <a href="mailto:hello@vidiyasetu.school">Email support</a>
                 </Button>
               </div>
             </div>
             <div className="rounded-2xl border bg-emerald-50 p-4 dark:bg-emerald-950/20">
               <div className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                Saarthi · WhatsApp
+                Vidiya Setu · WhatsApp
               </div>
               <div className="mt-1 text-sm font-mono tabular-nums">+91 12345 67890</div>
               <div className="mt-3 space-y-1.5">
                 <div className="rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-[12px] leading-snug shadow-soft-sm">
-                  Namaste! Saarthi team se baat karne ke liye yahin reply karein 🙏
+                  Namaste! Vidiya Setu team se baat karne ke liye yahin reply karein 🙏
                 </div>
                 <div className="ml-auto w-fit rounded-2xl rounded-br-sm bg-emerald-500 px-3 py-2 text-[12px] leading-snug text-white">
                   Hi, fees module me ek doubt hai...

@@ -241,7 +241,7 @@ function BroadcastTab({ classes }: { classes: Props["classes"] }) {
           <CardLabel>Preview</CardLabel>
           <div className="mt-3 rounded-2xl border bg-emerald-50/70 p-3 dark:bg-emerald-950/20">
             <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-              <span>WhatsApp · Saarthi</span>
+              <span>WhatsApp · Vidiya Setu</span>
               <span className="font-mono">+91 98XXXX XXXX</span>
             </div>
             <p className="whitespace-pre-line text-[13px] leading-snug text-foreground/85">{previewBody}</p>
@@ -454,7 +454,7 @@ function TemplatesTab() {
               AiSensy ke saath sync rakhna padega
             </div>
             <p className="text-xs text-amber-900/85 dark:text-amber-200/80">
-              Saarthi templates here are previews. Real templates AiSensy dashboard me approve karwane padte hain
+              Vidiya Setu templates here are previews. Real templates AiSensy dashboard me approve karwane padte hain
               (Meta WABA policy). Yahan se sirf preview + variables inspect kar sakte hain.
             </p>
           </div>
@@ -521,7 +521,7 @@ function SettingsTab({ initialSettings }: { initialSettings: Props["initialSetti
       <Card>
         <CardLabel>Auto-triggers</CardLabel>
         <p className="mt-1 text-xs text-muted-foreground">
-          Saarthi automatically sends messages when these events happen. Toggle off if your school
+          Vidiya Setu automatically sends messages when these events happen. Toggle off if your school
           prefers manual broadcasts.
         </p>
         <ul className="mt-4 space-y-3">

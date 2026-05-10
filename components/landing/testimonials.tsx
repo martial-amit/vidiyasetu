@@ -9,7 +9,7 @@ import { SectionHeader } from "./features-bento";
 const testimonials = [
   {
     quote:
-      "Pehle 4 log fees collection sambhalte the. Ab 1 banda, aur galtiyan zero. Saarthi ne hamare school ka roz ka 3 ghante bachaya.",
+      "We used to need 4 people to handle fees collection. Now one person manages it, with zero errors. Vidiya Setu saves us 3 hours every single day.",
     name: "Ramesh Yadav",
     role: "Principal, Vidya Mandir Public School",
     city: "Lucknow, UP",
@@ -18,7 +18,7 @@ const testimonials = [
   },
   {
     quote:
-      "Parents ko WhatsApp pe sab milta hai — fees, attendance, homework. App download karne ka jhanjhat khatam. 90% parents ab engaged hain.",
+      "Parents get everything on WhatsApp — fees, attendance, homework. No app downloads, no friction. 90% of our parents are now actively engaged.",
     name: "Sunita Sharma",
     role: "Director, Saraswati Vidyalaya",
     city: "Indore, MP",
@@ -27,7 +27,7 @@ const testimonials = [
   },
   {
     quote:
-      "Sabse pehle Hindi UI dekhi, fir 24 ghante me setup ho gaya. Mere senior teachers, jo kabhi computer nahi chalaye, ab attendance khud le rahe hain.",
+      "The Hindi UI sold me first, then we were live in 24 hours. My senior teachers, who&apos;d never touched a computer, are now marking attendance themselves.",
     name: "Anil Kumar",
     role: "Founder, Bharat Vidya Niketan",
     city: "Patna, Bihar",
@@ -36,7 +36,7 @@ const testimonials = [
   },
   {
     quote:
-      "Result card 2 din lagte the print kare ke liye. Saarthi me Excel upload kiya, 1 minute me 240 PDF taiyaar. Game changer hai.",
+      "Printing report cards used to take two days. With Vidiya Setu, I uploaded an Excel and got 240 PDFs ready in a minute. A genuine game changer.",
     name: "Meena Joshi",
     role: "Vice Principal, Adarsh Public School",
     city: "Jaipur, Rajasthan",
@@ -45,7 +45,7 @@ const testimonials = [
   },
   {
     quote:
-      "Bachon ki absent hone pe parents ko turant pata chal jaata hai. Trust badha hai parents ka. Admissions bhi 18% badhe is saal.",
+      "When a child is absent, parents get notified instantly. Parent trust has gone up — and admissions are up 18% this year.",
     name: "Harpreet Singh",
     role: "Admin, Khalsa International School",
     city: "Ludhiana, Punjab",
@@ -65,10 +65,10 @@ export function Testimonials() {
           eyebrow="Testimonials"
           title={
             <>
-              Principals, teachers, parents — <span className="text-primary">sab khush.</span>
+              Principals, teachers, parents — <span className="text-primary">all happy.</span>
             </>
           }
-          subtitle="Tier-2 aur tier-3 cities ke schools ke real feedback. Ek school ek month free use kar ke decide karta hai."
+          subtitle="Real feedback from schools across tier-2 and tier-3 cities. Most decide after one free month of use."
         />
       </div>
 

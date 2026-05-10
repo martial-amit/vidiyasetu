@@ -1,4 +1,4 @@
-# Deploying Saarthi to Production
+# Deploying Vidiya Setu to Production
 
 Step-by-step. Assumes you already have:
 
@@ -21,7 +21,7 @@ Step-by-step. Assumes you already have:
    pnpm db:push   # syncs prisma/schema.prisma to Postgres
    pnpm db:seed   # creates the DAV Ludhiana demo tenant
    ```
-4. Storage → create a public bucket called `saarthi-public` for avatars / receipts.
+4. Storage → create a public bucket called `vidiyasetu-public` for avatars / receipts.
 
 ---
 
@@ -53,7 +53,7 @@ The webhook handler verifies the X-Razorpay-Signature HMAC and is idempotent.
 ## 4. AiSensy (WhatsApp)
 
 1. AiSensy → Account → API Key → set as `AISENSY_API_KEY`.
-2. **Templates** — register the 10 templates Saarthi uses (names defined in `lib/whatsapp/templates.ts`):
+2. **Templates** — register the 10 templates Vidiya Setu uses (names defined in `lib/whatsapp/templates.ts`):
    - `attendance_absent`, `fee_due`, `fee_paid_confirmation`, `homework_new`, `exam_scheduled`, `result_published`, `notice_general`, `payment_link`, `welcome_parent`, `low_attendance_warning`
 3. Use the body text in `templates.ts` as the source of truth — paste into AiSensy template editor verbatim. Meta WABA review usually takes 24-48 hours.
 
@@ -88,7 +88,7 @@ The webhook handler verifies the X-Razorpay-Signature HMAC and is idempotent.
 
 ## 6. Domain + SSL
 
-1. Vercel → Project → Domains → add `app.saarthi.school` (or your domain).
+1. Vercel → Project → Domains → add `app.vidiyasetu.school` (or your domain).
 2. Set DNS records as instructed. Vercel issues SSL automatically.
 3. Update `NEXT_PUBLIC_APP_URL` to the production domain → re-deploy.
 

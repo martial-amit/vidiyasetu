@@ -12,14 +12,9 @@ import {
 import { listStudents } from "@/lib/mock-store";
 import { enqueue, isAutoTriggerEnabled } from "@/lib/whatsapp";
 
-function tinyDelay(ms = 240) {
-  return new Promise<void>((r) => setTimeout(r, ms + Math.random() * 200));
-}
-
 export async function createNoticeAction(
   input: CreateNoticeInput & { sendWhatsApp?: boolean }
 ): Promise<NoticeDTO> {
-  await tinyDelay();
   const n = createNoticeMock(input);
 
   if (input.sendWhatsApp && isAutoTriggerEnabled("notice_general") && !input.scheduledFor) {
@@ -48,14 +43,12 @@ export async function createNoticeAction(
 }
 
 export async function deleteNoticeAction(id: string) {
-  await tinyDelay(140);
   const ok = deleteNoticeMock(id);
   revalidatePath("/dashboard/admin/notices");
   return { ok };
 }
 
 export async function togglePinAction(id: string) {
-  await tinyDelay(120);
   const n = togglePinMock(id);
   revalidatePath("/dashboard/admin/notices");
   return n;

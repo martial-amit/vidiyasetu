@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { ImagePlus, Pencil, Trash2 } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { brandingStepSchema, type BrandingStepValues, StepNav } from "../onboarding-flow";
-import { Heading } from "./step-school";
+import { Heading } from "./step-organisation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +18,7 @@ interface Props {
 }
 
 const PRESET_COLORS = [
-  "#2563EB", // saarthi blue
+  "#2563EB", // vidiyasetu blue
   "#0EA5E9",
   "#10B981",
   "#8B5CF6",
@@ -39,7 +39,7 @@ export function StepBranding({ value, onValid, onBack }: Props) {
     <div>
       <Heading
         title="Logo & branding 🎨"
-        subtitle="Aapka school identity. Hum isse PDF receipts, report cards, aur WhatsApp messages me use karenge."
+        subtitle="Your organisation's identity — used on PDF receipts, report cards, and WhatsApp messages."
       />
 
       <Form {...form}>
@@ -56,7 +56,7 @@ export function StepBranding({ value, onValid, onBack }: Props) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Primary color</FormLabel>
-                <FormDescription>Buttons, badges, aur highlights iss color me dikhenge.</FormDescription>
+                <FormDescription>Buttons, badges, and highlights will use this colour.</FormDescription>
                 <FormControl>
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2.5">

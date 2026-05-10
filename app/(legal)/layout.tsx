@@ -16,7 +16,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
 
       <header className="container px-4 pb-6 pt-10 sm:pt-14">
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" /> Back to Saarthi
+          <ArrowLeft className="size-4" /> Back to Vidiya Setu
         </Link>
       </header>
 
@@ -46,7 +46,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             <FileText className="mb-2 size-4 text-primary" />
             <div className="font-medium">Need a custom DPA / MSA?</div>
             <p className="mt-1 text-muted-foreground">
-              Email <a className="text-primary underline-offset-2 hover:underline" href="mailto:legal@saarthi.school">legal@saarthi.school</a>
+              Email <a className="text-primary underline-offset-2 hover:underline" href="mailto:legal@vidiyasetu.school">legal@vidiyasetu.school</a>
               {" "}— we sign with most schools that ask.
             </p>
           </div>

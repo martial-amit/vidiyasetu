@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { BrandMark } from "@/components/brand/logo";
 
 const groups = [
   {
@@ -39,15 +40,12 @@ export function Footer() {
           <div>
             <div className="flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-foreground shadow-soft-sm">
-                <svg viewBox="0 0 24 24" className="size-4" fill="none">
-                  <path d="M4 8 L12 4 L20 8 L20 16 L12 20 L4 16 Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                  <path d="M8 11.5 L12 13.5 L16 11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
+                <BrandMark />
               </span>
-              <span className="text-base font-semibold">Saarthi</span>
+              <span className="text-base font-semibold">Vidiya Setu</span>
             </div>
             <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-              India ke schools ko simple, modern aur WhatsApp-easy banane ka mission.
+              On a mission to make Indian schools simple, modern and WhatsApp-easy.
             </p>
             <div className="mt-5 flex items-center gap-2">
               <SocialLink href="https://wa.me/" label="WhatsApp" priority>
@@ -84,7 +82,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t pt-6 text-xs text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} Saarthi Technologies. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Vidiya Setu Technologies. All rights reserved.</span>
           <span className="inline-flex items-center gap-1.5">
             Made with <Heart className="size-3 fill-rose-500 text-rose-500" /> in India
           </span>

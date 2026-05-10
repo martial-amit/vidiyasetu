@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ShieldCheck, Sparkles, Zap } from "lucide-react";
+import { BrandMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 interface AuthShellProps {
@@ -28,12 +29,9 @@ export function AuthShell({ title, subtitle, children, switcher }: AuthShellProp
             </Link>
             <Link href="/" className="flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-primary to-blue-700 text-white shadow-glow">
-                <svg viewBox="0 0 24 24" className="size-4" fill="none">
-                  <path d="M4 8 L12 4 L20 8 L20 16 L12 20 L4 16 Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                  <path d="M8 11.5 L12 13.5 L16 11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
+                <BrandMark />
               </span>
-              <span className="text-base font-semibold tracking-tight">Saarthi</span>
+              <span className="text-base font-semibold tracking-tight">Vidiya Setu</span>
             </Link>
           </div>
 
@@ -71,7 +69,7 @@ export function AuthShell({ title, subtitle, children, switcher }: AuthShellProp
           </div>
 
           <div className="mx-auto w-full max-w-md text-xs text-muted-foreground">
-            <span>© {new Date().getFullYear()} Saarthi · </span>
+            <span>© {new Date().getFullYear()} Vidiya Setu · </span>
             <Link href="#" className="hover:text-foreground">
               Privacy
             </Link>{" "}
@@ -146,7 +144,7 @@ function SchoolScene() {
                 </svg>
               </div>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-foreground">Saarthi · WhatsApp</div>
+                <div className="text-xs font-semibold text-foreground">Vidiya Setu · WhatsApp</div>
                 <div className="mt-0.5 text-[13px] leading-snug text-foreground/85">
                   Namaste Sharma ji! Aapke beta Aarav aaj school nahi aaye. Kya sab theek hai?
                 </div>
@@ -221,7 +219,7 @@ function SchoolScene() {
 
       {/* attribution */}
       <div className="absolute bottom-6 left-6 right-6 z-10 text-balance text-xs text-white/70">
-        “Saarthi ne hamare school ka roz ka 3 ghante bachaya.”
+        “Vidiya Setu ne hamare school ka roz ka 3 ghante bachaya.”
         <span className="ml-1 text-white/55">— Ramesh Yadav, Principal</span>
       </div>
     </div>

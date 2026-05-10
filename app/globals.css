@@ -115,14 +115,6 @@
   }
 }
 
-/* Hide native cursor on desktop only when custom cursor is active */
-@media (hover: hover) and (pointer: fine) {
-  html.cursor-active,
-  html.cursor-active * {
-    cursor: none !important;
-  }
-}
-
 /* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
   *,

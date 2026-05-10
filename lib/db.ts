@@ -99,8 +99,8 @@ function buildClient() {
 }
 
 declare global {
-  var __saarthi_prisma__: ReturnType<typeof buildClient> | undefined;
+  var __vidiyasetu_prisma__: ReturnType<typeof buildClient> | undefined;
 }
 
-export const db = globalThis.__saarthi_prisma__ ?? buildClient();
-if (process.env.NODE_ENV !== "production") globalThis.__saarthi_prisma__ = db;
+export const db = globalThis.__vidiyasetu_prisma__ ?? buildClient();
+if (process.env.NODE_ENV !== "production") globalThis.__vidiyasetu_prisma__ = db;

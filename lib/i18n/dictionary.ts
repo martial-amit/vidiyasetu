@@ -1,5 +1,5 @@
 /**
- * Vidya Setu i18n dictionary. Lightweight registry approach: add a key
+ * Vidiya Setu i18n dictionary. Lightweight registry approach: add a key
  * here, get it via the useT() hook anywhere in the tree.
  *
  * Why not next-intl yet:
@@ -100,8 +100,8 @@ export const MESSAGES = {
 
   // ------------- onboarding ------------
   "onboarding.welcome": {
-    en: "Welcome to Vidya Setu 👋",
-    hi: "Vidya Setu me swagat hai 👋",
+    en: "Welcome to Vidiya Setu 👋",
+    hi: "Vidiya Setu me swagat hai 👋",
     pa: "ਸਾਰਥੀ ਵਿੱਚ ਜੀ ਆਇਆਂ ਨੂੰ 👋",
   },
   "onboarding.school_name_label": {

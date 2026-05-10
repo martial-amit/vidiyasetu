@@ -6,11 +6,13 @@ import Link from "next/link";
 import { Sparkles, X } from "lucide-react";
 import { timeUntilDemoReset } from "@/lib/demo";
 
-const DISMISS_KEY = "saarthi.demo-banner.dismissed";
+const DISMISS_KEY = "vidiyasetu.demo-banner.dismissed";
 
 interface Props {
   /** Pass `true` to force-show even if the user dismissed it before. */
   show: boolean;
+  /** Org name displayed in the banner. */
+  orgName?: string;
 }
 
 /**
@@ -18,7 +20,7 @@ interface Props {
  * sales-demo account. Shows a "resets in Xh Ym" countdown so prospects know
  * they can tinker without permanent damage.
  */
-export function DemoBanner({ show }: Props) {
+export function DemoBanner({ show, orgName }: Props) {
   const [visible, setVisible] = React.useState(show);
   const [resetIn, setResetIn] = React.useState<string>("");
 
@@ -56,16 +58,16 @@ export function DemoBanner({ show }: Props) {
           <div className="flex flex-wrap items-center gap-2 px-4 py-2 text-xs sm:px-6 lg:px-10">
             <Sparkles className="size-3.5 shrink-0 text-violet-700 dark:text-violet-300" />
             <span className="font-medium text-violet-900 dark:text-violet-100">
-              Demo mode · Sunrise Public School (Pune)
+              Demo mode · {orgName ?? "Sample organisation"}
             </span>
             <span className="text-violet-900/70 dark:text-violet-200/80">
               Tinker freely — data resets in <span className="font-mono tabular-nums">{resetIn}</span>
             </span>
             <Link
-              href="/sign-up"
+              href="/onboarding"
               className="ml-auto rounded-full bg-violet-700 px-3 py-1 font-medium text-white transition-colors hover:bg-violet-800"
             >
-              Set up your own school →
+              Set up your own organisation →
             </Link>
             <button
               onClick={() => {

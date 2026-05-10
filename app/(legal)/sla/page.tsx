@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Service level agreement",
-  description: "Saarthi uptime commitments + service credits.",
+  description: "Vidiya Setu uptime commitments + service credits.",
 };
 
 export default function SlaPage() {
@@ -8,7 +8,7 @@ export default function SlaPage() {
     <>
       <h1>Service level agreement</h1>
       <p className="lead">
-        Saarthi&apos;s availability commitments for paid schools, and the credits we issue
+        Vidiya Setu&apos;s availability commitments for paid schools, and the credits we issue
         when we miss them. Free trials and Starter plan are best-effort; this SLA applies to
         Pro and Enterprise.
       </p>
@@ -17,13 +17,13 @@ export default function SlaPage() {
       <h2>Availability target</h2>
       <p>
         We commit to <strong>99.5% monthly uptime</strong> for the application{" "}
-        (<code>app.saarthi.school</code>) during Indian school hours (Mon-Sat, 7am-7pm IST).
+        (<code>app.vidiyasetu.school</code>) during Indian school hours (Mon-Sat, 7am-7pm IST).
         Outside school hours we still target 99% but service credits don&apos;t apply.
       </p>
 
       <h2>What counts as &quot;down&quot;</h2>
       <p>
-        Saarthi is &quot;down&quot; when admin, teacher, or parent users can&apos;t complete
+        Vidiya Setu is &quot;down&quot; when admin, teacher, or parent users can&apos;t complete
         their core tasks (sign in, mark attendance, collect fees, view results) for more than
         5 consecutive minutes. Brief UI degradations or third-party outages (Razorpay,
         AiSensy) that don&apos;t prevent core tasks aren&apos;t counted.
@@ -55,7 +55,7 @@ export default function SlaPage() {
 
       <h2>Status &amp; incidents</h2>
       <p>
-        Live status at <a href="https://status.saarthi.school">status.saarthi.school</a>{" "}
+        Live status at <a href="https://status.vidiyasetu.school">status.vidiyasetu.school</a>{" "}
         (subscribe for incident alerts). All major incidents get a public post-mortem within
         7 days.
       </p>

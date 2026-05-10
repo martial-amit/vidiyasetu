@@ -1,5 +1,5 @@
 /**
- * Saarthi WhatsApp service — the public surface.
+ * Vidiya Setu WhatsApp service — the public surface.
  *
  * - Adapter pattern: provider auto-selected from env (AiSensy if keys are set,
  *   else Mock for dev/demo).

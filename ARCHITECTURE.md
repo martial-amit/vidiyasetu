@@ -1,4 +1,4 @@
-# Saarthi architecture
+# Vidiya Setu architecture
 
 A reference doc for engineers joining the codebase. Covers system design, data flow, deployment topology, and the key tradeoffs we made.
 
@@ -191,7 +191,7 @@ All authenticated via `Bearer ${CRON_SECRET}`.
 
 ## Demo mode
 
-Saarthi runs end-to-end without Postgres / Clerk / Razorpay / AiSensy by feature-flagging via `lib/config.ts`. Each module has a mock store that mirrors Prisma DTOs:
+Vidiya Setu runs end-to-end without Postgres / Clerk / Razorpay / AiSensy by feature-flagging via `lib/config.ts`. Each module has a mock store that mirrors Prisma DTOs:
 
 - `lib/mock-store.ts` — students, teachers, classes, subjects
 - `lib/attendance-store.ts` — attendance snapshots + heatmap synthesizer

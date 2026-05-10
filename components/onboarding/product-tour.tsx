@@ -8,35 +8,35 @@ import { Button } from "@/components/ui/button";
 const STEPS = [
   {
     title: "Welcome to your school OS 🙏",
-    body: "Saarthi me 200+ schools ka data run hota hai. Aapka school bhi 5 minute me set up ho jayega.",
+    body: "Vidiya Setu runs 200+ schools. Yours will be set up in 5 minutes.",
   },
   {
-    title: "Students sabse pehle",
-    body: "Sidebar me Students pe jaaiye — ek tap me add karein, ya bulk Excel import se 100 students 30 second me.",
+    title: "Students first",
+    body: "Open Students from the sidebar — add one in a tap, or import 100 students from Excel in 30 seconds.",
   },
   {
-    title: "Attendance · daily 30 second",
-    body: "Class chip pe tap, default sab present, jo absent hain unhe tap kar do. Ho gaya. WhatsApp parents tak.",
+    title: "Attendance · 30 seconds a day",
+    body: "Tap a class, everyone is marked present by default; tap whoever's absent. Done. Parents get a WhatsApp.",
   },
   {
     title: "Fees · cash + UPI + Razorpay",
-    body: "Fee structure ek baar setup, har month auto-generate. Razorpay link parents ko WhatsApp pe automatically.",
+    body: "Set up fee structures once, each month auto-generates. Razorpay links go to parents on WhatsApp automatically.",
   },
   {
     title: "Communications",
-    body: "Auto-triggers (absent alert, fee due, result published) ON hain by default. Quiet hours respect kare.",
+    body: "Auto-triggers (absent alerts, fee due, results published) are ON by default. They respect quiet hours.",
   },
   {
-    title: "Settings · school profile, branding",
-    body: "Logo upload kar lo, primary color set kar do — receipts aur report cards me reflect hoga.",
+    title: "Settings · profile, branding",
+    body: "Upload your logo, set the primary colour — receipts and report cards pick it up.",
   },
   {
     title: "All set! 🎉",
-    body: "Help page (top-right) pe FAQs + WhatsApp support hai. Koi bhi sawaal — seedha message karo.",
+    body: "The Help page (top-right) has FAQs and WhatsApp support. Any question — just message us.",
   },
 ];
 
-const STORAGE_KEY = "saarthi.tour.dismissed";
+const STORAGE_KEY = "vidiyasetu.tour.dismissed";
 
 interface Props {
   /** Pass force={true} to override the localStorage dismissal (e.g. from a "Take tour again" button). */

@@ -158,7 +158,7 @@ const HELP_MENU_BUTTONS: ReplyButton[] = [
   { id: "HOMEWORK", label: "Homework" },
 ];
 
-const HELP_TEXT_EN = `Hi {{name}}! 👋 I am Saarthi — your school assistant.
+const HELP_TEXT_EN = `Hi {{name}}! 👋 I am Vidiya Setu — your school assistant.
 
 Reply with one of these to get instant info:
 • *Attendance* — recent attendance
@@ -169,7 +169,7 @@ Reply with one of these to get instant info:
 
 You can type in English or Hindi.`;
 
-const HELP_TEXT_HI = `Namaste {{name}}! 👋 Main Saarthi hoon — aapke school ka assistant.
+const HELP_TEXT_HI = `Namaste {{name}}! 👋 Main Vidiya Setu hoon — aapke school ka assistant.
 
 Inme se koi bhi reply karein:
 • *Haazri* — recent attendance
@@ -201,7 +201,7 @@ function buildAttendanceReply(ctx: ParentContext, language: Language): BotReply 
       : `📋 *Attendance — ${todayISO()}*`;
   const footer =
     language === "hi"
-      ? "Detail ke liye Saarthi app open karein."
+      ? "Detail ke liye Vidiya Setu app open karein."
       : "Tap below for full attendance history.";
   return {
     text: `${intro}\n\n${lines.join("\n")}\n\n${footer}`,
@@ -241,8 +241,8 @@ function buildFeesReply(ctx: ParentContext, language: Language): BotReply {
   }
   const cta = totalDue > 0
     ? language === "hi"
-      ? `\n💳 Pay karein: ${process.env.NEXT_PUBLIC_APP_URL ?? "https://saarthi.school"}/dashboard/parent/fees`
-      : `\n💳 Pay now: ${process.env.NEXT_PUBLIC_APP_URL ?? "https://saarthi.school"}/dashboard/parent/fees`
+      ? `\n💳 Pay karein: ${process.env.NEXT_PUBLIC_APP_URL ?? "https://vidiyasetu.school"}/dashboard/parent/fees`
+      : `\n💳 Pay now: ${process.env.NEXT_PUBLIC_APP_URL ?? "https://vidiyasetu.school"}/dashboard/parent/fees`
     : "";
   return {
     text: `💰 *Fees status*\n\n${blocks.join("\n\n")}${cta}`,
@@ -418,7 +418,7 @@ function seedDemoConversations() {
     { phone, direction: "INBOUND", text: "haazri", intent: "ATTENDANCE", language: "hi", parentName, studentNames: [demoStudents.fullName], mAgo: 22 },
     { phone, direction: "OUTBOUND", text: "📋 Attendance — today\n• Aarav Sharma — class: 92%", intent: "ATTENDANCE", language: "hi", parentName, mAgo: 22 },
     { phone, direction: "INBOUND", text: "Hello", intent: "GREETING", language: "en", parentName, mAgo: 60 },
-    { phone, direction: "OUTBOUND", text: "Hi! 👋 I am Saarthi — your school assistant. Reply with: Attendance, Fees, Homework, Result, Notice.", intent: "GREETING", language: "en", parentName, mAgo: 60 },
+    { phone, direction: "OUTBOUND", text: "Hi! 👋 I am Vidiya Setu — your school assistant. Reply with: Attendance, Fees, Homework, Result, Notice.", intent: "GREETING", language: "en", parentName, mAgo: 60 },
   ];
   for (const s of seed) {
     const { mAgo, ...rest } = s;

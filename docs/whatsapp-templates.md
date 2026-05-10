@@ -1,6 +1,6 @@
 # WhatsApp templates · AiSensy submission guide
 
-Saarthi uses 10 message templates. Meta's WABA approval flow takes 24-48 hours and templates often come back with edits requested. This doc has every approved template body verbatim, plus backup variants if the original is rejected.
+Vidiya Setu uses 10 message templates. Meta's WABA approval flow takes 24-48 hours and templates often come back with edits requested. This doc has every approved template body verbatim, plus backup variants if the original is rejected.
 
 > **Process** Login to AiSensy → Templates → Create new → paste body verbatim → mark variables `{{1}}`, `{{2}}` etc. → category (Transactional/Alerts/Marketing) → submit. Approval lands in your dashboard email when Meta rules.
 
@@ -87,7 +87,7 @@ Timetable school app pe dekh sakte hain.
 ```
 🎉 Results out! {{2}} ne {{3}} me *{{4}}%* ({{5}}) score kiya.
 
-Report card download karein Saarthi app se.
+Report card download karein Vidiya Setu app se.
 ```
 
 ## 7. notice_general (alert)
@@ -117,7 +117,7 @@ Namaste {{1}} ji 🙏
 Swagat hai {{4}} parivaar me!
 Aapka beta/beti {{2}} ka admission successful hai.
 
-Attendance, fees, homework, results — sab WhatsApp pe milega. Saarthi app me login karke aur details dekhein.
+Attendance, fees, homework, results — sab WhatsApp pe milega. Vidiya Setu app me login karke aur details dekhein.
 ```
 
 ## 10. low_attendance_warning (alert)

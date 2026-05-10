@@ -42,6 +42,21 @@ export interface IssueDTO {
   finePaise?: number;
 }
 
+export interface ReservationDTO {
+  id: string;
+  bookId: string;
+  bookTitle: string;
+  studentId: string;
+  studentName: string;
+  studentClassName: string;
+  /** Where in the queue this reservation sits (1 = next in line). */
+  position: number;
+  reservedAt: string;
+  /** Becomes set when a copy is freed and held for this student. Auto-expires in 48h. */
+  notifiedAt?: string;
+  status: "WAITING" | "READY" | "FULFILLED" | "CANCELLED";
+}
+
 const BOOKS: BookDTO[] = [
   { id: "bk_1", isbn: "978-0747532699", title: "Harry Potter and the Philosopher's Stone", author: "J.K. Rowling", category: "FICTION", publisher: "Bloomsbury", publishedYear: 1997, copiesTotal: 6, copiesAvailable: 2, shelf: "F-12", ageGroup: "9-13 yrs", rating: 4.8, addedAt: "2023-04-12" },
   { id: "bk_2", isbn: "978-0670052998", title: "Wings of Fire", author: "A.P.J. Abdul Kalam", category: "NON_FICTION", publisher: "Universities Press", publishedYear: 1999, copiesTotal: 4, copiesAvailable: 1, shelf: "B-04", ageGroup: "13+", rating: 4.7, addedAt: "2023-05-20" },
@@ -59,50 +74,51 @@ const BOOKS: BookDTO[] = [
   { id: "bk_14", title: "The Boy Who Knew Everything", author: "Sabaa Tahir", category: "FICTION", copiesTotal: 3, copiesAvailable: 3, shelf: "F-44", ageGroup: "11+", rating: 4.5, addedAt: "2024-01-10" },
 ];
 
-const ISSUES: IssueDTO[] = [
-  {
-    id: "iss_1",
-    bookId: "bk_1",
-    bookTitle: "Harry Potter and the Philosopher's Stone",
-    studentId: "stu_demo_1",
-    studentName: "Aarav Sharma",
-    studentClassName: "Grade 6-A",
-    issuedAt: new Date(Date.now() - 8 * 86400000).toISOString(),
-    dueAt: new Date(Date.now() + 6 * 86400000).toISOString(),
-  },
-  {
-    id: "iss_2",
-    bookId: "bk_2",
-    bookTitle: "Wings of Fire",
-    studentId: "stu_demo_2",
-    studentName: "Diya Verma",
-    studentClassName: "Grade 9-B",
-    issuedAt: new Date(Date.now() - 16 * 86400000).toISOString(),
-    dueAt: new Date(Date.now() - 2 * 86400000).toISOString(),
-    finePaise: 1000,
-  },
-  {
-    id: "iss_3",
-    bookId: "bk_7",
-    bookTitle: "Tinkle Comics Bumper",
-    studentId: "stu_demo_3",
-    studentName: "Rohan Singh",
-    studentClassName: "Grade 4-A",
-    issuedAt: new Date(Date.now() - 4 * 86400000).toISOString(),
-    dueAt: new Date(Date.now() + 10 * 86400000).toISOString(),
-  },
-  {
-    id: "iss_4",
-    bookId: "bk_12",
-    bookTitle: "Rich Dad Poor Dad",
-    studentId: "stu_demo_4",
-    studentName: "Anika Gupta",
-    studentClassName: "Grade 11-A",
-    issuedAt: new Date(Date.now() - 22 * 86400000).toISOString(),
-    dueAt: new Date(Date.now() - 8 * 86400000).toISOString(),
-    finePaise: 4000,
-  },
+const ISSUE_SEEDS: Array<Omit<IssueDTO, "issuedAt" | "dueAt"> & { issuedDaysAgo: number; dueInDays: number }> = [
+  { id: "iss_1", bookId: "bk_1", bookTitle: "Harry Potter and the Philosopher's Stone", studentId: "stu_demo_1", studentName: "Aarav Sharma", studentClassName: "Grade 6-A", issuedDaysAgo: 8, dueInDays: 6 },
+  { id: "iss_2", bookId: "bk_2", bookTitle: "Wings of Fire", studentId: "stu_demo_2", studentName: "Diya Verma", studentClassName: "Grade 9-B", issuedDaysAgo: 16, dueInDays: -2, finePaise: 1000 },
+  { id: "iss_3", bookId: "bk_7", bookTitle: "Tinkle Comics Bumper", studentId: "stu_demo_3", studentName: "Rohan Singh", studentClassName: "Grade 4-A", issuedDaysAgo: 4, dueInDays: 10 },
+  { id: "iss_4", bookId: "bk_12", bookTitle: "Rich Dad Poor Dad", studentId: "stu_demo_4", studentName: "Anika Gupta", studentClassName: "Grade 11-A", issuedDaysAgo: 22, dueInDays: -8, finePaise: 4000 },
 ];
+
+function buildIssues(): IssueDTO[] {
+  const now = Date.now();
+  return ISSUE_SEEDS.map(({ issuedDaysAgo, dueInDays, ...rest }) => ({
+    ...rest,
+    issuedAt: new Date(now - issuedDaysAgo * 86400000).toISOString(),
+    dueAt: new Date(now + dueInDays * 86400000).toISOString(),
+  }));
+}
+
+const ISSUES: IssueDTO[] = buildIssues();
+
+const RESERVATIONS: ReservationDTO[] = (function seed() {
+  const now = Date.now();
+  return [
+    {
+      id: "rsv_1",
+      bookId: "bk_12",
+      bookTitle: "Rich Dad Poor Dad",
+      studentId: "stu_demo_5",
+      studentName: "Vihaan Singh",
+      studentClassName: "Grade 11-A",
+      position: 1,
+      reservedAt: new Date(now - 3 * 86400000).toISOString(),
+      status: "WAITING" as const,
+    },
+    {
+      id: "rsv_2",
+      bookId: "bk_12",
+      bookTitle: "Rich Dad Poor Dad",
+      studentId: "stu_demo_6",
+      studentName: "Aanya Singh",
+      studentClassName: "Grade 11-B",
+      position: 2,
+      reservedAt: new Date(now - 1 * 86400000).toISOString(),
+      status: "WAITING" as const,
+    },
+  ];
+})();
 
 export function listBooks(filter?: { category?: BookCategory | "all"; search?: string }) {
   let rows = BOOKS.slice();
@@ -134,7 +150,100 @@ export function getLibraryStats() {
   const issued = BOOKS.reduce((s, b) => s + (b.copiesTotal - b.copiesAvailable), 0);
   const overdue = listOverdueIssues().length;
   const totalFinesPaise = ISSUES.reduce((s, i) => s + (i.finePaise ?? 0), 0);
-  return { totalBooks, totalCopies, issued, overdue, totalFinesPaise };
+  const activeReservations = RESERVATIONS.filter((r) => r.status === "WAITING" || r.status === "READY").length;
+  return { totalBooks, totalCopies, issued, overdue, totalFinesPaise, activeReservations };
+}
+
+// ----- Reservations -----------------------------------------------------
+
+export function listReservations(filter?: { status?: ReservationDTO["status"] | "active" }) {
+  let rows = RESERVATIONS.slice();
+  if (filter?.status === "active") rows = rows.filter((r) => r.status === "WAITING" || r.status === "READY");
+  else if (filter?.status) rows = rows.filter((r) => r.status === filter.status);
+  return rows.sort((a, b) => a.bookId.localeCompare(b.bookId) || a.position - b.position);
+}
+
+export function listReservationsForBook(bookId: string) {
+  return RESERVATIONS.filter((r) => r.bookId === bookId && (r.status === "WAITING" || r.status === "READY"))
+    .sort((a, b) => a.position - b.position);
+}
+
+export function listReservationsForStudent(studentId: string) {
+  return RESERVATIONS.filter(
+    (r) => r.studentId === studentId && (r.status === "WAITING" || r.status === "READY")
+  ).sort((a, b) => a.reservedAt.localeCompare(b.reservedAt));
+}
+
+export class ReservationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ReservationError";
+  }
+}
+
+export function reserveBook(input: {
+  bookId: string;
+  studentId: string;
+  studentName: string;
+  studentClassName: string;
+}): ReservationDTO {
+  const book = BOOKS.find((b) => b.id === input.bookId);
+  if (!book) throw new ReservationError("Book not found");
+
+  const existing = RESERVATIONS.find(
+    (r) =>
+      r.bookId === input.bookId &&
+      r.studentId === input.studentId &&
+      (r.status === "WAITING" || r.status === "READY")
+  );
+  if (existing) throw new ReservationError("Already in queue for this book");
+
+  const queue = RESERVATIONS.filter(
+    (r) => r.bookId === input.bookId && (r.status === "WAITING" || r.status === "READY")
+  );
+  const position = queue.length + 1;
+
+  const rsv: ReservationDTO = {
+    id: `rsv_${Math.random().toString(36).slice(2, 8)}`,
+    bookId: book.id,
+    bookTitle: book.title,
+    studentId: input.studentId,
+    studentName: input.studentName,
+    studentClassName: input.studentClassName,
+    position,
+    reservedAt: new Date().toISOString(),
+    status: "WAITING",
+  };
+  RESERVATIONS.push(rsv);
+
+  // If a copy is currently available, immediately mark this reservation READY.
+  if (book.copiesAvailable > 0 && position === 1) {
+    rsv.status = "READY";
+    rsv.notifiedAt = new Date().toISOString();
+  }
+  return rsv;
+}
+
+export function cancelReservation(reservationId: string): boolean {
+  const rsv = RESERVATIONS.find((r) => r.id === reservationId);
+  if (!rsv) return false;
+  if (rsv.status === "FULFILLED" || rsv.status === "CANCELLED") return false;
+  rsv.status = "CANCELLED";
+  // Re-number the queue for the same book.
+  const queue = RESERVATIONS.filter(
+    (r) => r.bookId === rsv.bookId && (r.status === "WAITING" || r.status === "READY")
+  ).sort((a, b) => a.position - b.position);
+  queue.forEach((r, i) => (r.position = i + 1));
+  return true;
+}
+
+export function fulfillNextReservation(bookId: string): ReservationDTO | null {
+  const next = RESERVATIONS.filter(
+    (r) => r.bookId === bookId && (r.status === "WAITING" || r.status === "READY")
+  ).sort((a, b) => a.position - b.position)[0];
+  if (!next) return null;
+  next.status = "FULFILLED";
+  return next;
 }
 
 export const BOOK_CATEGORY_LABEL: Record<BookCategory, string> = {

@@ -36,7 +36,7 @@ export default async function OpsOverviewPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Ops overview</h1>
           <p className="text-sm text-muted-foreground">
-            Saarthi at a glance — revenue, churn, system health, and what needs attention today.
+            Vidiya Setu at a glance — revenue, churn, system health, and what needs attention today.
           </p>
         </div>
         <span

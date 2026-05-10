@@ -6,11 +6,12 @@ import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Menu, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { BrandTile } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "#features", label: "Features" },
-  { href: "#compare", label: "Pehle vs Baad" },
+  { href: "#compare", label: "Before vs After" },
   { href: "#pricing", label: "Pricing" },
   { href: "#testimonials", label: "Reviews" },
 ];
@@ -35,7 +36,7 @@ export function LandingNav() {
       >
         <Link href="/" className="flex items-center gap-2 pl-2 sm:pl-3">
           <Logo />
-          <span className="text-base font-semibold tracking-tight">Saarthi</span>
+          <span className="text-base font-semibold tracking-tight">Vidiya Setu</span>
         </Link>
         <ul className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
@@ -77,7 +78,7 @@ export function LandingNav() {
                   </Link>
                 ))}
                 <Button asChild className="mt-4 rounded-full">
-                  <Link href="#demo">Free Demo Book Karein</Link>
+                  <Link href="#demo">Book a free demo</Link>
                 </Button>
               </div>
             </SheetContent>
@@ -89,17 +90,5 @@ export function LandingNav() {
 }
 
 function Logo() {
-  return (
-    <span className="relative grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-primary to-blue-700 text-primary-foreground shadow-glow">
-      <svg viewBox="0 0 24 24" className="size-4" fill="none">
-        <path
-          d="M4 8 L12 4 L20 8 L20 16 L12 20 L4 16 Z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        <path d="M8 11.5 L12 13.5 L16 11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    </span>
-  );
+  return <BrandTile />;
 }

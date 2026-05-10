@@ -16,7 +16,7 @@ const tiers = [
     price: 15,
     priceLabel: "₹15",
     cadence: "/student/month",
-    tagline: "Chhote schools ke liye perfect",
+    tagline: "Perfect for smaller schools",
     features: [
       "Up to 300 students",
       "Attendance + WhatsApp alerts",
@@ -32,14 +32,14 @@ const tiers = [
     price: 25,
     priceLabel: "₹25",
     cadence: "/student/month",
-    tagline: "Most schools yahin se start karte hain",
+    tagline: "Where most schools start",
     features: [
       "Unlimited students",
-      "Sab Starter features",
+      "Everything in Starter",
       "Homework + Results modules",
       "Branded report cards",
       "Custom WhatsApp templates",
-      "Priority support (Hindi/English)",
+      "Priority support (Hindi & English)",
     ],
     cta: "Start free trial",
     featured: true,
@@ -50,7 +50,7 @@ const tiers = [
     price: null,
     priceLabel: "Custom",
     cadence: "let's talk",
-    tagline: "Multi-branch chains, 2000+ students",
+    tagline: "Multi-branch chains with 2000+ students",
     features: [
       "Multi-branch dashboard",
       "Dedicated account manager",
@@ -73,7 +73,7 @@ export function Pricing() {
               Honest pricing.<span className="text-primary"> No hidden charges.</span>
             </>
           }
-          subtitle="Per student, per month. Card switch karein anytime. First 3 months — bilkul free."
+          subtitle="Per student, per month. Switch plans anytime. First 3 months — completely free."
         />
 
         <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -149,7 +149,7 @@ export function Pricing() {
         </div>
 
         <p className="mt-10 text-center text-xs text-muted-foreground">
-          Prices in INR. Annual billing pe additional 15% off. GST extra as applicable.
+          Prices in INR. Additional 15% off on annual billing. GST extra as applicable.
         </p>
       </div>
     </section>

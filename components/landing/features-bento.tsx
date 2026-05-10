@@ -21,10 +21,10 @@ export function FeaturesBento() {
           eyebrow="Features"
           title={
             <>
-              Sab kuch chahiye? <span className="text-primary">Sab kuch hai.</span>
+              Need it all? <span className="text-primary">It&apos;s all here.</span>
             </>
           }
-          subtitle="Ek dashboard, ek hi password, full school control. Har feature mobile-first design ke saath — chai pite pite use kar sakte hain."
+          subtitle="One dashboard, one password, full control. Every feature is mobile-first — easy enough to use over a cup of chai."
         />
 
         <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5 [grid-auto-rows:minmax(0,1fr)]">
@@ -32,8 +32,8 @@ export function FeaturesBento() {
             className="md:col-span-2 md:row-span-2 lg:min-h-[420px]"
             icon={<CalendarCheck />}
             title="Attendance"
-            hindi="haazri lena ab"
-            highlight="30 second"
+            hindi="taking roll, instantly"
+            highlight="30 seconds"
             tagline="One-tap class-wise attendance, automatic WhatsApp absent alerts to parents."
             visual={<AttendanceVisual />}
             accent="primary"
@@ -42,32 +42,32 @@ export function FeaturesBento() {
           <BentoCard
             icon={<IndianRupee />}
             title="Fees Management"
-            hindi="fees collect, automatic"
-            tagline="Razorpay/UPI links, due reminders, defaulter list — sab WhatsApp pe."
+            hindi="collect fees, automatically"
+            tagline="Razorpay/UPI links, due reminders, defaulter list — all on WhatsApp."
             visual={<FeesVisual />}
             accent="emerald"
           />
           <BentoCard
             icon={<MessageSquare />}
             title="WhatsApp First"
-            hindi="parents WhatsApp pe"
-            tagline="Bilingual templates. App download nahi karna padta."
+            hindi="parents on WhatsApp"
+            tagline="Bilingual templates. No app download needed."
             visual={<WhatsAppVisual />}
             accent="green"
           />
           <BentoCard
             icon={<BookOpen />}
             title="Homework"
-            hindi="homework asaan"
-            tagline="Photo daalo, class select karo, parents ko bhej do — done."
+            hindi="homework, made easy"
+            tagline="Drop a photo, pick the class, send to parents — done."
             visual={<HomeworkVisual />}
             accent="violet"
           />
           <BentoCard
             icon={<GraduationCap />}
             title="Results"
-            hindi="report card 1-click"
-            tagline="Marks Excel se import. Branded PDF auto-generate."
+            hindi="report cards in one click"
+            tagline="Import marks from Excel. Branded PDFs generated automatically."
             visual={<ResultsVisual />}
             accent="amber"
           />
@@ -75,8 +75,8 @@ export function FeaturesBento() {
             className="md:col-span-2"
             icon={<BarChart3 />}
             title="Reports & Insights"
-            hindi="data se decisions"
-            tagline="Class-wise trends, fee defaulters, attendance dips — ek glance me."
+            hindi="decisions backed by data"
+            tagline="Class-wise trends, fee defaulters, attendance dips — at a glance."
             visual={<ReportsVisual />}
             accent="primary"
           />
@@ -296,7 +296,7 @@ function WhatsAppVisual() {
           transition={{ delay: 0.4 }}
           className="ml-auto w-fit rounded-2xl rounded-br-sm bg-emerald-500 px-2.5 py-1.5 text-[11px] text-white"
         >
-          Theek hai 👍
+          Got it 👍
         </motion.div>
       </div>
     </div>

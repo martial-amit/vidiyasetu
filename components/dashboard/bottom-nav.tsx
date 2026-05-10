@@ -1,15 +1,18 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { getBottomNavItems, type NavRole } from "./nav-config";
+import { getBottomNavForOrg, type NavRole } from "./nav-config";
+import { useOrganisation } from "@/components/providers/organisation-provider";
 
 export function BottomNav({ role }: { role: NavRole }) {
   const pathname = usePathname();
-  const items = getBottomNavItems(role);
+  const { org } = useOrganisation();
+  const items = React.useMemo(() => getBottomNavForOrg(role, org), [role, org]);
 
   return (
     <nav

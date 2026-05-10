@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Security",
-  description: "How Saarthi protects school + student data.",
+  description: "How Vidiya Setu protects school + student data.",
 };
 
 export default function SecurityPage() {
@@ -61,7 +61,7 @@ export default function SecurityPage() {
 
       <h2>Disclosure</h2>
       <p>
-        Found a vulnerability? Email <a href="mailto:security@saarthi.school">security@saarthi.school</a> —
+        Found a vulnerability? Email <a href="mailto:security@vidiyasetu.school">security@vidiyasetu.school</a> —
         we acknowledge within 24 hours, fix critical issues within 72 hours, and credit
         researchers in our public hall of fame (with consent).
       </p>

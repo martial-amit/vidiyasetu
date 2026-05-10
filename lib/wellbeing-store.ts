@@ -144,7 +144,7 @@ export const RESOURCE_ARTICLES: ResourceArticle[] = [
   {
     id: "ra_2",
     title: "Spotting the signs of bullying — and how to speak up",
-    body: "Bullying isn't always physical. Repeated teasing, exclusion, or online messages count too. If something is hurting you, tell a teacher, your class counselor, or use the anonymous report on Saarthi.",
+    body: "Bullying isn't always physical. Repeated teasing, exclusion, or online messages count too. If something is hurting you, tell a teacher, your class counselor, or use the anonymous report on Vidiya Setu.",
     audience: "STUDENT_SR",
     estimatedReadMinutes: 3,
   },

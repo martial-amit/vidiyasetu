@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
-import { CheckCircle2, ChevronLeft, Loader2, Save, Send, SquarePen } from "lucide-react";
+import { CheckCircle2, ChevronLeft, Download, Loader2, Save, Send, SquarePen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -87,6 +87,50 @@ export function MarksGridClient({ exam, initialRows, allExams }: Props) {
     refs.current.get(key)?.select();
   }
 
+  // CSV export — opens directly in Excel / Google Sheets. Each row is a student,
+  // each column a subject; total + percentage are computed live.
+  function exportCSV() {
+    const csvEscape = (v: string | number) => {
+      const s = String(v);
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = ["Roll", "Student Name", ...exam.subjects.map((s) => `${s.subjectName} (/${s.maxMarks})`), "Total", "Percentage"];
+    const lines = [header.map(csvEscape).join(",")];
+    const totalMax = exam.subjects.reduce((s, x) => s + x.maxMarks, 0);
+    for (const r of rows) {
+      const cells: (string | number)[] = [r.rollNo ?? "", r.studentName ?? ""];
+      let total = 0;
+      let absent = false;
+      for (const sub of exam.subjects) {
+        const v = r.marks[sub.subjectId];
+        if (v === "AB") {
+          cells.push("AB");
+          absent = true;
+        } else if (typeof v === "number") {
+          cells.push(v);
+          total += v;
+        } else {
+          cells.push("");
+        }
+      }
+      cells.push(absent ? "—" : total);
+      cells.push(absent || totalMax === 0 ? "—" : `${Math.round((total / totalMax) * 100)}%`);
+      lines.push(cells.map(csvEscape).join(","));
+    }
+    const csv = "\uFEFF" + lines.join("\n"); // BOM so Excel opens UTF-8 cleanly
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safeName = `${exam.className} ${exam.name}`.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    a.href = url;
+    a.download = `${safeName}-marks.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success("Exported to CSV", { description: "Excel ya Google Sheets me kholein." });
+  }
+
   return (
     <div className="space-y-5">
       <Link
@@ -101,6 +145,9 @@ export function MarksGridClient({ exam, initialRows, allExams }: Props) {
         subtitle={`${exam.className} · ${exam.subjects.length} subjects · ${rows.length} students`}
         right={
           <>
+            <Button size="sm" variant="outline" onClick={exportCSV}>
+              <Download className="size-3.5" /> Export CSV
+            </Button>
             <Button
               size="sm"
               variant="outline"

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Saarthi — School chalana ab simple hai";
+export const alt = "Vidiya Setu — School chalana ab simple hai";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -53,15 +53,18 @@ export default async function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#2563EB",
-              fontSize: 16,
-              fontWeight: 800,
-              letterSpacing: 1.5,
             }}
           >
-            S
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="5.2" r="1.5" fill="#2563EB" />
+              <path d="M3.5 14 Q12 7 20.5 14" stroke="#2563EB" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="7.5" y1="11.5" x2="7.5" y2="18" stroke="#2563EB" strokeWidth="1.4" strokeLinecap="round" strokeOpacity="0.7" />
+              <line x1="12" y1="9" x2="12" y2="18" stroke="#2563EB" strokeWidth="1.4" strokeLinecap="round" />
+              <line x1="16.5" y1="11.5" x2="16.5" y2="18" stroke="#2563EB" strokeWidth="1.4" strokeLinecap="round" strokeOpacity="0.7" />
+              <line x1="2.5" y1="18" x2="21.5" y2="18" stroke="#2563EB" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
           </div>
-          <div style={{ fontSize: 22, fontWeight: 600, opacity: 0.95, display: "flex" }}>Saarthi</div>
+          <div style={{ fontSize: 22, fontWeight: 600, opacity: 0.95, display: "flex" }}>Vidiya Setu</div>
         </div>
 
         {/* Headline */}
@@ -103,7 +106,7 @@ export default async function OpenGraphImage() {
             <span>·</span>
             <span>3 months free</span>
           </div>
-          <div style={{ display: "flex" }}>saarthi.school</div>
+          <div style={{ display: "flex" }}>vidiyasetu.school</div>
         </div>
       </div>
     ),

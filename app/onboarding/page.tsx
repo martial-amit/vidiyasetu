@@ -1,7 +1,7 @@
-import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
+import { OnboardingEntry } from "@/components/onboarding/onboarding-entry";
 
-export const metadata = { title: "Setup your school" };
+export const metadata = { title: "Create your organisation" };
 
 export default function OnboardingPage() {
-  return <OnboardingFlow />;
+  return <OnboardingEntry />;
 }

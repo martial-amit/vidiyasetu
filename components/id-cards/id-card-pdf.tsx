@@ -248,7 +248,7 @@ function Card({ card, config }: { card: IdCardData; config: IdCardConfig }) {
       </View>
       <View style={cardStyles.footer}>
         <Text style={cardStyles.footerText}>{config.schoolAddress.slice(0, 40)}</Text>
-        <Text style={cardStyles.footerText}>saarthi.school</Text>
+        <Text style={cardStyles.footerText}>vidiyasetu.school</Text>
       </View>
     </View>
   );
@@ -288,7 +288,7 @@ export function IdCardBulkDownload({
     async function gen() {
       const out: IdCardData[] = [];
       for (const s of students) {
-        const url = `https://saarthi.school/v/${s.id}`;
+        const url = `https://vidiyasetu.school/v/${s.id}`;
         const dataUrl = await QRCode.toDataURL(url, {
           margin: 1,
           width: 144,
@@ -312,7 +312,7 @@ export function IdCardBulkDownload({
     );
   }
 
-  const name = fileName ?? `Saarthi-ID-Cards-${cards.length}.pdf`;
+  const name = fileName ?? `VidiyaSetu-ID-Cards-${cards.length}.pdf`;
   const render = (args: PDFDownloadRenderArgs): React.ReactNode => {
     if (typeof children === "function") return children({ loading: args.loading });
     if (children != null) return children;

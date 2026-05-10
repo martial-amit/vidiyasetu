@@ -674,8 +674,8 @@ function DocumentsTab() {
       }
       secondary={
         <Button variant="outline" asChild>
-          <Link href="#">
-            <ArrowLeft className="size-4" /> Back to overview
+          <Link href="/dashboard/admin/students">
+            <ArrowLeft className="size-4" /> Back to students
           </Link>
         </Button>
       }

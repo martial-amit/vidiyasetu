@@ -1,5 +1,9 @@
 import { notFound } from "next/navigation";
-import { listActiveIssues } from "@/lib/library-store";
+import {
+  listActiveIssues,
+  listBooks,
+  listReservationsForStudent,
+} from "@/lib/library-store";
 import { listStudents } from "@/lib/mock-store";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { ParentLibraryClient } from "./parent-library-client";
@@ -23,6 +27,8 @@ export default async function ParentLibraryPage() {
     <ParentLibraryClient
       child={{ id: child.id, name: child.fullName }}
       issues={issues}
+      catalogue={listBooks()}
+      reservations={listReservationsForStudent(child.id)}
     />
   );
 }

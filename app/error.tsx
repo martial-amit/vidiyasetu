@@ -14,7 +14,7 @@ interface ErrorProps {
 export default function GlobalError({ error, reset }: ErrorProps) {
   React.useEffect(() => {
     // TODO(prod): forward to Sentry / error tracker
-    console.error("[saarthi:error]", error);
+    console.error("[vidiyasetu:error]", error);
   }, [error]);
 
   return (

@@ -1,5 +1,5 @@
 /**
- * Saarthi middleware
+ * Vidiya Setu middleware
  *
  * - When Clerk keys are configured: protects /dashboard, /teacher, /parent,
  *   /onboarding, /billing — redirects unauthenticated users to /sign-in.

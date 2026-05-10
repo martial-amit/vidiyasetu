@@ -46,7 +46,7 @@ export function Hero() {
               className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-xs font-medium text-primary"
             >
               <Sparkles className="size-3.5" />
-              Bharat ka apna school OS
+              India&apos;s own school OS
               <span className="h-1 w-1 rounded-full bg-primary/40" />
               v1.0 launching soon
             </motion.div>
@@ -60,7 +60,7 @@ export function Hero() {
               }}
               className="mt-6 text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-[4.25rem]"
             >
-              {["School", "chalana", "ab"].map((w, i) => (
+              {["Running", "a", "school", "is", "now"].map((w, i) => (
                 <motion.span
                   key={i}
                   variants={{
@@ -90,7 +90,7 @@ export function Hero() {
                 }}
                 className="ml-[0.2em] inline-block"
               >
-                hai.
+                .
               </motion.span>
             </motion.h1>
 
@@ -100,8 +100,8 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="mx-auto mt-6 max-w-xl text-balance text-base text-muted-foreground sm:text-lg lg:mx-0"
             >
-              Attendance, fees, homework, results — sab ek jagah, bilkul WhatsApp jitna easy.
-              Tier-2/3 cities ke 200+ schools ka favourite.
+              Attendance, fees, homework, results — all in one place, as easy as WhatsApp.
+              Trusted by 200+ schools across tier-2 and tier-3 cities.
             </motion.p>
 
             <motion.div
@@ -112,7 +112,7 @@ export function Hero() {
             >
               <Button asChild size="xl" variant="glow" className="group rounded-full">
                 <Link href="#demo">
-                  Free Demo Book Karein
+                  Book a free demo
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Button>
@@ -121,7 +121,7 @@ export function Hero() {
                   <span className="grid size-7 place-items-center rounded-full bg-foreground/8 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                     <Play className="size-3 fill-current" />
                   </span>
-                  Video Dekhein
+                  Watch video
                   <span className="text-xs text-muted-foreground">2 min</span>
                 </Link>
               </Button>

@@ -2,7 +2,7 @@ import type { TemplateName } from "./types";
 
 /**
  * Hinglish + emoji template registry. AiSensy stores its own copy of these
- * (with placeholders) — Saarthi keeps the local renderer too so we can
+ * (with placeholders) — Vidiya Setu keeps the local renderer too so we can
  * preview, fall back when AiSensy is unreachable, and run mock mode.
  */
 export interface TemplateMeta {
@@ -44,7 +44,7 @@ export const TEMPLATES: Record<TemplateName, TemplateMeta> = {
       { key: "studentName", label: "Student", example: "Aarav" },
       { key: "amount", label: "Amount (₹)", example: "4500" },
       { key: "dueDate", label: "Due date (ISO)", example: new Date().toISOString() },
-      { key: "link", label: "Payment link", example: "https://app.saarthi.school/pay/xyz" },
+      { key: "link", label: "Payment link", example: "https://app.vidiyasetu.school/pay/xyz" },
     ],
     body: (v) =>
       `Namaste ${v.parentName} ji 🙏\n\n${v.studentName} ki *${fmtINR(v.amount)}* ki fees ${fmtDate(v.dueDate)} tak due hai. UPI/online pay karein:\n${v.link}\n\nDhanyavaad`,
@@ -99,7 +99,7 @@ export const TEMPLATES: Record<TemplateName, TemplateMeta> = {
       { key: "grade", label: "Grade", example: "A" },
     ],
     body: (v) =>
-      `🎉 Results out! ${v.studentName} ne ${v.examName} me *${v.percentage}%* (${v.grade}) score kiya.\n\nReport card download karein Saarthi app se.`,
+      `🎉 Results out! ${v.studentName} ne ${v.examName} me *${v.percentage}%* (${v.grade}) score kiya.\n\nReport card download karein Vidiya Setu app se.`,
   },
   notice_general: {
     name: "notice_general",
@@ -134,7 +134,7 @@ export const TEMPLATES: Record<TemplateName, TemplateMeta> = {
       { key: "schoolName", label: "School", example: "DAV Public School" },
     ],
     body: (v) =>
-      `Namaste ${v.parentName} ji 🙏\n\nSwagat hai ${v.schoolName} parivaar me!\nAapka beta/beti ${v.studentName} ka admission successful hai.\n\nAttendance, fees, homework, results — sab WhatsApp pe milega. Saarthi app me login karke aur details dekhein.`,
+      `Namaste ${v.parentName} ji 🙏\n\nSwagat hai ${v.schoolName} parivaar me!\nAapka beta/beti ${v.studentName} ka admission successful hai.\n\nAttendance, fees, homework, results — sab WhatsApp pe milega. Vidiya Setu app me login karke aur details dekhein.`,
   },
   low_attendance_warning: {
     name: "low_attendance_warning",

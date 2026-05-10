@@ -1,4 +1,4 @@
-# Saarthi · Teacher user guide
+# Vidiya Setu · Teacher user guide
 
 > **For class teachers + subject teachers** · 3-minute read
 
@@ -46,7 +46,7 @@
 ## Tips for tier-2 / tier-3 schools
 
 - **Slow internet?** Attendance offline-first hai. Mark kar lo, internet wapas aate hi auto-sync.
-- **Battery low?** Saarthi mobile pe 15% battery me bhi smooth chalti hai. Animations reduce-motion respect karte hain.
+- **Battery low?** Vidiya Setu mobile pe 15% battery me bhi smooth chalti hai. Animations reduce-motion respect karte hain.
 - **Bilingual class?** Description Hindi + English mix me likh sakte hain — WhatsApp template sambhal lega.
 
 ## What you can't do (admin-only)

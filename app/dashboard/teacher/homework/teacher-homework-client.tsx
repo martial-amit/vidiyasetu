@@ -6,12 +6,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { z } from "zod";
+import Image from "next/image";
 import {
   BookOpen,
   CalendarClock,
+  Check,
   Loader2,
   MessageCircle,
+  MessageSquare,
   Plus,
+  RotateCcw,
   Sparkles,
   Upload,
   X,
@@ -41,8 +45,14 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { useFormDraft } from "@/hooks/use-form-draft";
 import { cn, formatDate } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
-import { createHomeworkAction, loadTeacherHomework } from "@/app/actions/homework";
-import type { HomeworkDTO } from "@/lib/homework-store";
+import {
+  createHomeworkAction,
+  listHomeworkSubmissions,
+  loadTeacherHomework,
+  reviewHomeworkSubmission,
+} from "@/app/actions/homework";
+import type { HomeworkDTO, HomeworkSubmissionDTO } from "@/lib/homework-store";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface Props {
   initialHomework: (HomeworkDTO & { total: number; submitted: number })[];
@@ -80,6 +90,7 @@ type FormValues = z.infer<typeof schema>;
 export function TeacherHomeworkClient({ initialHomework, classes, subjects }: Props) {
   const qc = useQueryClient();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [reviewing, setReviewing] = React.useState<HomeworkDTO | null>(null);
 
   const { data: list = initialHomework } = useQuery({
     queryKey: QK,
@@ -131,11 +142,16 @@ export function TeacherHomeworkClient({ initialHomework, classes, subjects }: Pr
         <motion.div layout className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {list.map((hw) => (
-              <HomeworkCard key={hw.id} hw={hw} />
+              <HomeworkCard key={hw.id} hw={hw} onReview={() => setReviewing(hw)} />
             ))}
           </AnimatePresence>
         </motion.div>
       )}
+
+      <ReviewSubmissionsDrawer
+        homework={reviewing}
+        onClose={() => setReviewing(null)}
+      />
 
       {/* Mobile FAB */}
       <button
@@ -169,7 +185,7 @@ export function TeacherHomeworkClient({ initialHomework, classes, subjects }: Pr
   );
 }
 
-function HomeworkCard({ hw }: { hw: HomeworkDTO & { total: number; submitted: number } }) {
+function HomeworkCard({ hw, onReview }: { hw: HomeworkDTO & { total: number; submitted: number }; onReview: () => void }) {
   const tint = SUBJECT_TONES[hw.subjectCode] ?? SUBJECT_TONES.MATH!;
   const due = new Date(hw.dueDate);
   const today = new Date();
@@ -186,7 +202,8 @@ function HomeworkCard({ hw }: { hw: HomeworkDTO & { total: number; submitted: nu
       exit={{ opacity: 0, y: -8, scale: 0.98 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -4 }}
-      className="group relative overflow-hidden rounded-2xl border bg-card p-5 shadow-soft-sm transition-shadow hover:shadow-soft"
+      onClick={onReview}
+      className="group relative cursor-pointer overflow-hidden rounded-2xl border bg-card p-5 shadow-soft-sm transition-shadow hover:shadow-soft"
     >
       <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 -z-0 h-24 bg-gradient-to-b", tint)} />
       <div className="relative flex items-start justify-between">
@@ -221,8 +238,11 @@ function HomeworkCard({ hw }: { hw: HomeworkDTO & { total: number; submitted: nu
           className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600"
         />
       </div>
-      <div className="relative mt-3 truncate text-[11px] text-muted-foreground">
-        {hw.className} · {hw.teacherName}
+      <div className="relative mt-3 flex items-center justify-between text-[11px] text-muted-foreground">
+        <span className="truncate">{hw.className} · {hw.teacherName}</span>
+        <span className="font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
+          Review submissions →
+        </span>
       </div>
     </motion.div>
   );
@@ -524,5 +544,201 @@ function CreateHomeworkDrawer({
         </Form>
       </DrawerContent>
     </Drawer>
+  );
+}
+
+// ----- Review submissions drawer ----------------------------------------
+
+type SubRow = HomeworkSubmissionDTO & { studentName: string; studentAvatar: string | null };
+
+function ReviewSubmissionsDrawer({
+  homework,
+  onClose,
+}: {
+  homework: HomeworkDTO | null;
+  onClose: () => void;
+}) {
+  const qc = useQueryClient();
+  const open = !!homework;
+  const [comment, setComment] = React.useState<Record<string, string>>({});
+
+  const { data: subs = [], isLoading } = useQuery<SubRow[]>({
+    queryKey: ["homework-subs", homework?.id ?? ""],
+    queryFn: () => (homework ? listHomeworkSubmissions(homework.id) : Promise.resolve([])),
+    enabled: open,
+    staleTime: 5_000,
+  });
+
+  const reviewMutation = useMutation({
+    mutationFn: reviewHomeworkSubmission,
+    onSuccess: (_r, vars) => {
+      qc.invalidateQueries({ queryKey: ["homework-subs", homework?.id ?? ""] });
+      qc.invalidateQueries({ queryKey: QK });
+      toast.success(
+        vars.status === "APPROVED" ? "Approved ✓" : "Rework requested",
+        { description: "Parent ko WhatsApp pe inform kar diya." }
+      );
+      setComment((c) => ({ ...c, [vars.studentId]: "" }));
+    },
+    onError: () => toast.error("Review save fail"),
+  });
+
+  const submitted = subs.filter((s) => s.status === "SUBMITTED");
+  const reviewed = subs.filter((s) => s.teacherReview);
+  const pending = submitted.filter((s) => !s.teacherReview);
+
+  return (
+    <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
+      <DrawerContent className="ml-auto flex h-[100dvh] !max-w-2xl flex-col !rounded-l-2xl !rounded-r-none border-l">
+        <DrawerHeader className="border-b">
+          <DrawerTitle>{homework?.title ?? "Submissions"}</DrawerTitle>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {homework?.className} · {homework?.subjectName}
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+            <Pill tone="amber" label="Pending review" value={pending.length} />
+            <Pill tone="emerald" label="Reviewed" value={reviewed.length} />
+            <Pill tone="slate" label="Total submitted" value={submitted.length} />
+          </div>
+        </DrawerHeader>
+
+        <div className="flex-1 overflow-y-auto">
+          {isLoading ? (
+            <div className="grid place-items-center py-16 text-muted-foreground">
+              <Loader2 className="size-6 animate-spin" />
+            </div>
+          ) : submitted.length === 0 ? (
+            <div className="grid place-items-center px-6 py-16 text-center text-sm text-muted-foreground">
+              <Sparkles className="mb-3 size-6 text-muted-foreground/50" />
+              Abhi tak kisi student ne submit nahi kiya.
+            </div>
+          ) : (
+            <ul className="divide-y">
+              {submitted.map((s) => (
+                <li key={s.studentId} className="space-y-3 px-5 py-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-9 border bg-background">
+                      {s.studentAvatar && <AvatarImage src={s.studentAvatar} alt="" />}
+                      <AvatarFallback className="text-[10px]">
+                        {s.studentName.split(" ").map((p) => p[0]).join("").slice(0, 2)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-semibold">{s.studentName}</div>
+                      {s.markedDoneAt && (
+                        <div className="text-[11px] text-muted-foreground">
+                          Submitted {formatDate(s.markedDoneAt, { short: true })}
+                        </div>
+                      )}
+                    </div>
+                    {s.teacherReview && (
+                      <Badge
+                        variant={s.teacherReview.status === "APPROVED" ? "success" : "warning"}
+                        className="rounded-full text-[10px]"
+                      >
+                        {s.teacherReview.status === "APPROVED" ? "Approved" : "Rework"}
+                      </Badge>
+                    )}
+                  </div>
+
+                  {s.submissionPhotoUrl && (
+                    <a
+                      href={s.submissionPhotoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block overflow-hidden rounded-lg border bg-secondary"
+                    >
+                      <Image
+                        src={s.submissionPhotoUrl}
+                        alt="Submission"
+                        width={500}
+                        height={250}
+                        className="max-h-60 w-full object-contain bg-secondary transition-transform hover:scale-[1.01]"
+                        unoptimized
+                      />
+                    </a>
+                  )}
+                  {s.submissionNote && (
+                    <p className="rounded-md bg-secondary/60 px-2.5 py-1.5 text-xs text-foreground/80">
+                      <MessageSquare className="-mt-0.5 mr-1 inline size-3" />
+                      {s.submissionNote}
+                    </p>
+                  )}
+
+                  {s.teacherReview ? (
+                    <div className="rounded-md border bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">{s.teacherReview.reviewerName}:</span>{" "}
+                      {s.teacherReview.comment ?? (s.teacherReview.status === "APPROVED" ? "Looks good 👍" : "Please redo")}
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <textarea
+                        value={comment[s.studentId] ?? ""}
+                        onChange={(e) => setComment((c) => ({ ...c, [s.studentId]: e.target.value }))}
+                        placeholder="Comment (optional) — e.g., 'Q3 me calculation galat hai'"
+                        rows={2}
+                        className="w-full rounded-md border bg-card p-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          disabled={reviewMutation.isPending}
+                          onClick={() =>
+                            homework &&
+                            reviewMutation.mutate({
+                              homeworkId: homework.id,
+                              studentId: s.studentId,
+                              status: "APPROVED",
+                              comment: comment[s.studentId],
+                              reviewerName: "Sunita Sharma",
+                            })
+                          }
+                          className="flex-1 bg-emerald-500 text-white hover:bg-emerald-600"
+                        >
+                          <Check className="size-3.5" /> Approve
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={reviewMutation.isPending}
+                          onClick={() =>
+                            homework &&
+                            reviewMutation.mutate({
+                              homeworkId: homework.id,
+                              studentId: s.studentId,
+                              status: "NEEDS_REWORK",
+                              comment: comment[s.studentId],
+                              reviewerName: "Sunita Sharma",
+                            })
+                          }
+                          className="flex-1 border-amber-500/40 text-amber-700 hover:bg-amber-50"
+                        >
+                          <RotateCcw className="size-3.5" /> Rework
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+function Pill({ tone, label, value }: { tone: "amber" | "emerald" | "slate"; label: string; value: number }) {
+  const cls =
+    tone === "amber"
+      ? "bg-amber-500/10 text-amber-700"
+      : tone === "emerald"
+      ? "bg-emerald-500/10 text-emerald-700"
+      : "bg-secondary text-muted-foreground";
+  return (
+    <div className={cn("flex items-center justify-between rounded-md px-2.5 py-1.5 font-medium", cls)}>
+      <span className="text-[10px] uppercase tracking-wider">{label}</span>
+      <span className="tabular-nums">{value}</span>
+    </div>
   );
 }

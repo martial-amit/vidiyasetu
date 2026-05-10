@@ -316,6 +316,107 @@ export function listReceipts(): ReceiptDTO[] {
   return RECEIPTS.slice();
 }
 
+// ----- Refunds ----------------------------------------------------------
+
+export interface RefundDTO {
+  id: string;
+  receiptId: string;
+  receiptNo: string;
+  studentId: string;
+  studentName: string;
+  className: string | null;
+  amount: number; // paise
+  reason: string;
+  method: PaymentMethod;
+  reference: string | null;
+  refundedAt: string;
+  refundedBy: string;
+  /** If true, the underlying payment was reverted to PENDING — money is owed again. */
+  revertPayment: boolean;
+}
+
+const REFUNDS: RefundDTO[] = [];
+
+export class RefundError extends Error {
+  constructor(public code: "RECEIPT_NOT_FOUND" | "AMOUNT_INVALID" | "ALREADY_REFUNDED", message: string) {
+    super(message);
+    this.name = "RefundError";
+  }
+}
+
+export function processRefund(input: {
+  receiptId: string;
+  amount: number; // paise
+  reason: string;
+  method: PaymentMethod;
+  reference?: string | null;
+  refundedBy: string;
+  revertPayment?: boolean;
+}): RefundDTO {
+  const receipt = RECEIPTS.find((r) => r.id === input.receiptId);
+  if (!receipt) throw new RefundError("RECEIPT_NOT_FOUND", "Receipt not found");
+
+  // Sum prior refunds against this receipt
+  const refundedSoFar = REFUNDS.filter((r) => r.receiptId === receipt.id).reduce((s, r) => s + r.amount, 0);
+  const remaining = receipt.amount - refundedSoFar;
+  if (input.amount <= 0 || input.amount > remaining) {
+    throw new RefundError(
+      "AMOUNT_INVALID",
+      `Refund amount must be between ₹1 and ₹${remaining / 100} (already refunded ₹${refundedSoFar / 100})`
+    );
+  }
+
+  const refund: RefundDTO = {
+    id: id("refund"),
+    receiptId: receipt.id,
+    receiptNo: receipt.receiptNo,
+    studentId: receipt.studentId,
+    studentName: receipt.studentName,
+    className: receipt.className,
+    amount: input.amount,
+    reason: input.reason,
+    method: input.method,
+    reference: input.reference ?? null,
+    refundedAt: new Date().toISOString(),
+    refundedBy: input.refundedBy,
+    revertPayment: !!input.revertPayment,
+  };
+  REFUNDS.push(refund);
+
+  // Optionally revert the underlying payment(s) so the dues come back.
+  if (input.revertPayment) {
+    let toRevert = input.amount;
+    for (const pmtId of receipt.paymentIds) {
+      if (toRevert <= 0) break;
+      const pmt = PAYMENTS.find((p) => p.id === pmtId);
+      if (!pmt) continue;
+      const refundForThis = Math.min(pmt.paidAmount, toRevert);
+      pmt.paidAmount -= refundForThis;
+      toRevert -= refundForThis;
+      if (pmt.paidAmount <= 0) {
+        pmt.status = "PENDING";
+        pmt.paidAt = null;
+        pmt.method = null;
+        pmt.txnId = null;
+        pmt.receiptId = null;
+      } else {
+        pmt.status = "PARTIAL";
+      }
+    }
+  }
+  return refund;
+}
+
+export function listRefunds(opts?: { studentId?: string }): RefundDTO[] {
+  let rows = REFUNDS.slice();
+  if (opts?.studentId) rows = rows.filter((r) => r.studentId === opts.studentId);
+  return rows.sort((a, b) => b.refundedAt.localeCompare(a.refundedAt));
+}
+
+export function refundedAmountForReceipt(receiptId: string): number {
+  return REFUNDS.filter((r) => r.receiptId === receiptId).reduce((s, r) => s + r.amount, 0);
+}
+
 // ----- Aggregations -----------------------------------------------------
 
 export function todaysCollection(dateISO: string): {

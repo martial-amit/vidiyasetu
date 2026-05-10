@@ -1,8 +1,8 @@
 /**
  * Demo-mode helpers.
  *
- * The Saarthi sales pitch uses a fixed demo account:
- *   email: demo@saarthi.app
+ * The Vidiya Setu sales pitch uses a fixed demo account:
+ *   email: demo@vidiyasetu.app
  *   phone: 9999912345
  *   OTP:   any 6 digits in dev / DEMO_OTP env in prod
  *
@@ -14,7 +14,7 @@
  */
 import { features } from "./config";
 
-export const DEMO_EMAIL = "demo@saarthi.app";
+export const DEMO_EMAIL = "demo@vidiyasetu.app";
 export const DEMO_PHONE = "9999912345";
 export const DEMO_SLUG = "sunrise-public-school-pune";
 
@@ -22,13 +22,13 @@ export function isDemoMode(): boolean {
   return !features.database || !features.clerk;
 }
 
-export interface SaarthiUserLite {
+export interface VidiyaSetuUserLite {
   email?: string | null;
   phone?: string | null;
   schoolId?: string | null;
 }
 
-export function isDemoUser(user: SaarthiUserLite | null | undefined): boolean {
+export function isDemoUser(user: VidiyaSetuUserLite | null | undefined): boolean {
   if (!user) return false;
   if (user.email === DEMO_EMAIL) return true;
   if (user.phone === DEMO_PHONE || user.phone === `+91${DEMO_PHONE}`) return true;

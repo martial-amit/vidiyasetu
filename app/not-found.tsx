@@ -4,8 +4,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, Compass, Home, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/components/providers/language-provider";
 
 export default function NotFound() {
+  const t = useT();
   return (
     <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-background px-4">
       <div aria-hidden className="absolute inset-0 -z-10 bg-aurora opacity-50" />
@@ -19,7 +21,7 @@ export default function NotFound() {
           className="mx-auto inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur"
         >
           <Compass className="size-3.5 text-primary" />
-          Page not found · 404
+          {t("Page not found · 404", "Page not found · 404")}
         </motion.div>
 
         <motion.h1
@@ -28,11 +30,11 @@ export default function NotFound() {
           transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           className="mt-6 text-balance text-4xl font-semibold leading-tight tracking-tight sm:text-5xl"
         >
-          Lagta hai aap{" "}
+          {t("Looks like you've", "Lagta hai aap")}{" "}
           <span className="bg-gradient-to-r from-primary via-blue-600 to-violet-600 bg-clip-text text-transparent">
-            kahin aur
-          </span>{" "}
-          aa gaye.
+            {t("wandered off.", "kahin aur")}
+          </span>
+          {t("", " aa gaye.")}
         </motion.h1>
 
         <motion.p
@@ -41,8 +43,10 @@ export default function NotFound() {
           transition={{ delay: 0.3, duration: 0.5 }}
           className="mx-auto mt-4 max-w-md text-balance text-base text-muted-foreground"
         >
-          Yeh page exist nahi karta — ya hum ne hata diya hai. Wapas ja kar
-          koshish karein, ya home page se start karein.
+          {t(
+            "This page doesn't exist — or it has been removed. Try going back, or start from the home page.",
+            "Yeh page exist nahi karta — ya hum ne hata diya hai. Wapas ja kar koshish karein, ya home page se start karein."
+          )}
         </motion.p>
 
         <motion.div
@@ -53,12 +57,12 @@ export default function NotFound() {
         >
           <Button asChild variant="outline" size="lg" onClick={() => history.back()}>
             <Link href="#" onClick={(e) => { e.preventDefault(); history.back(); }}>
-              <ArrowLeft className="size-4" /> Go back
+              <ArrowLeft className="size-4" /> {t("Go back", "Go back")}
             </Link>
           </Button>
           <Button asChild size="lg" variant="glow">
             <Link href="/">
-              <Home className="size-4" /> Home page
+              <Home className="size-4" /> {t("Home page", "Home page")}
             </Link>
           </Button>
         </motion.div>
@@ -70,9 +74,9 @@ export default function NotFound() {
           className="mt-12 grid gap-3 sm:grid-cols-3"
         >
           {[
-            { href: "/dashboard", label: "Admin dashboard" },
-            { href: "/teacher", label: "Teacher home" },
-            { href: "/parent", label: "Parent home" },
+            { href: "/dashboard/admin", label: t("Admin dashboard", "Admin dashboard") },
+            { href: "/dashboard/teacher", label: t("Teacher home", "Teacher home") },
+            { href: "/dashboard/parent", label: t("Parent home", "Parent home") },
           ].map((q) => (
             <Link
               key={q.href}

@@ -491,7 +491,7 @@ function SuccessCard({
       `${receipt.studentName} ki fees ki receipt:`,
       `Receipt #${receipt.receiptNo} · ${formatINR(receipt.amount / 100)} · ${receipt.method}`,
       ``,
-      `Detailed receipt: saarthi.app/r/${receipt.receiptNo}`,
+      `Detailed receipt: vidiyasetu.app/r/${receipt.receiptNo}`,
       ``,
       `Dhanyavaad — ${receipt.schoolName}`,
     ].join("\n");

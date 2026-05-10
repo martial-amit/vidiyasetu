@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Refund & cancellation policy",
-  description: "Refund mechanics for Saarthi school subscriptions and parent fee payments.",
+  description: "Refund mechanics for Vidiya Setu school subscriptions and parent fee payments.",
 };
 
 export default function RefundPage() {
@@ -8,12 +8,12 @@ export default function RefundPage() {
     <>
       <h1>Refund &amp; cancellation policy</h1>
       <p className="lead">
-        We have two distinct flows: schools paying for Saarthi, and parents paying school fees
-        through Saarthi. Refund mechanics are different — read the right section.
+        We have two distinct flows: schools paying for Vidiya Setu, and parents paying school fees
+        through Vidiya Setu. Refund mechanics are different — read the right section.
       </p>
       <p className="text-xs text-muted-foreground">Last updated: 1 January 2026 · Version 1.1</p>
 
-      <h2>For schools subscribing to Saarthi</h2>
+      <h2>For schools subscribing to Vidiya Setu</h2>
 
       <h3>Trial</h3>
       <p>
@@ -24,7 +24,7 @@ export default function RefundPage() {
       <h3>Cancellation</h3>
       <p>
         Cancel any time from Settings → Subscription, or by emailing{" "}
-        <a href="mailto:billing@saarthi.school">billing@saarthi.school</a>. We won&apos;t bill
+        <a href="mailto:billing@vidiyasetu.school">billing@vidiyasetu.school</a>. We won&apos;t bill
         you again from the next cycle.
       </p>
 
@@ -44,18 +44,18 @@ export default function RefundPage() {
 
       <h2>For parents paying school fees</h2>
       <p>
-        Saarthi facilitates collection on the school&apos;s behalf — we don&apos;t hold the
+        Vidiya Setu facilitates collection on the school&apos;s behalf — we don&apos;t hold the
         money. Refund decisions belong to the school. Reach out to your school&apos;s admin
         first.
       </p>
       <ul>
         <li>
           If a payment failed but money was deducted, Razorpay typically auto-reverses within
-          5-7 working days. Email <a href="mailto:support@saarthi.school">support@saarthi.school</a>{" "}
+          5-7 working days. Email <a href="mailto:support@vidiyasetu.school">support@vidiyasetu.school</a>{" "}
           if it doesn&apos;t.
         </li>
         <li>
-          For approved refunds, the school initiates from Saarthi → the funds return to the
+          For approved refunds, the school initiates from Vidiya Setu → the funds return to the
           parent&apos;s original payment method via Razorpay within 5-7 working days.
         </li>
         <li>
@@ -72,8 +72,8 @@ export default function RefundPage() {
 
       <h2>Contact</h2>
       <ul>
-        <li>School billing: <a href="mailto:billing@saarthi.school">billing@saarthi.school</a></li>
-        <li>Payment disputes: <a href="mailto:support@saarthi.school">support@saarthi.school</a></li>
+        <li>School billing: <a href="mailto:billing@vidiyasetu.school">billing@vidiyasetu.school</a></li>
+        <li>Payment disputes: <a href="mailto:support@vidiyasetu.school">support@vidiyasetu.school</a></li>
         <li>Razorpay merchant ID is printed on every receipt for direct dispute resolution.</li>
       </ul>
     </>

@@ -12,8 +12,8 @@ import { StatusUptimeBars } from "./uptime-bars";
 import { SubscribeCard } from "./subscribe-card";
 
 export const metadata = {
-  title: "Saarthi Status",
-  description: "Real-time status of Saarthi services. Past incidents and uptime.",
+  title: "Vidiya Setu Status",
+  description: "Real-time status of Vidiya Setu services. Past incidents and uptime.",
 };
 
 export const dynamic = "force-dynamic";
@@ -45,7 +45,7 @@ export default async function StatusPage() {
             <span className="grid size-7 place-items-center rounded-lg bg-primary text-xs font-extrabold text-primary-foreground">
               <GraduationCap className="size-4" />
             </span>
-            <span>Saarthi</span>
+            <span>Vidiya Setu</span>
           </Link>
           <span className="text-xs text-muted-foreground">Status</span>
         </div>
@@ -176,7 +176,7 @@ export default async function StatusPage() {
         <SubscribeCard />
 
         <footer className="border-t pt-6 text-center text-[11px] text-muted-foreground">
-          Saarthi · Hosted in India · {new Date().getFullYear()}
+          Vidiya Setu · Hosted in India · {new Date().getFullYear()}
         </footer>
       </main>
     </div>

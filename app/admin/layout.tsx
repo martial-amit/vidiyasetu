@@ -14,7 +14,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/config";
 import type { LucideIcon } from "lucide-react";
 
-export const metadata = { title: "Saarthi Ops" };
+export const metadata = { title: "Vidiya Setu Ops" };
 
 interface NavLink {
   href: string;
@@ -34,7 +34,7 @@ const NAV: NavLink[] = [
 ];
 
 /**
- * Saarthi internal-ops portal. Distinct from /dashboard which is the
+ * Vidiya Setu internal-ops portal. Distinct from /dashboard which is the
  * school-facing app. Only SUPER_ADMIN may enter; everyone else is sent
  * to their role home. In demo mode we let the demo user through so the
  * page can be inspected without a Clerk login.
@@ -54,7 +54,7 @@ export default async function AdminOpsLayout({ children }: { children: React.Rea
             <span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 text-xs font-extrabold text-white">
               S
             </span>
-            <span>Saarthi</span>
+            <span>Vidiya Setu</span>
             <span className="rounded-full border bg-rose-500/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-rose-700">
               Ops
             </span>

@@ -64,7 +64,7 @@ export type FriendlyErrorKey =
 const MAP: Record<FriendlyErrorKey, FriendlyError> = {
   GENERIC: {
     title: "Kuch galat ho gaya",
-    description: "Dobara try karein. Agar problem rahe to support@saarthi.school contact karein.",
+    description: "Dobara try karein. Agar problem rahe to support@vidiyasetu.school contact karein.",
     retryable: true,
   },
   NETWORK: {

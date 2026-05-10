@@ -3,7 +3,7 @@ import { rateLimit } from "./quotas";
 
 /**
  * Per-school API rate-limiter for route handlers. Pulls the school from
- * the `x-saarthi-school-id` header (set by the school's API client) or
+ * the `x-vidiyasetu-school-id` header (set by the school's API client) or
  * falls back to the request IP. The first form is what a real client
  * uses; the IP fallback prevents anonymous callers from saturating the
  * API while preserving per-school fairness for authenticated ones.
@@ -16,7 +16,7 @@ export function enforceRateLimit(
   req: NextRequest,
   opts?: { limit?: number; windowMs?: number; bucket?: string }
 ): NextResponse | null {
-  const schoolId = req.headers.get("x-saarthi-school-id");
+  const schoolId = req.headers.get("x-vidiyasetu-school-id");
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
   const key = `${opts?.bucket ?? "api"}:${schoolId ?? `ip:${ip}`}`;
   const result = rateLimit(key, opts);

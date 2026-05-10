@@ -54,7 +54,7 @@ export interface UseFormDraftResult<T> {
   draftAgeMs: number | null;
 }
 
-const STORAGE_PREFIX = "saarthi:draft:";
+const STORAGE_PREFIX = "vidiyasetu:draft:";
 const DEFAULT_MAX_AGE = 24 * 60 * 60 * 1000;
 const DEFAULT_DEBOUNCE = 5000;
 

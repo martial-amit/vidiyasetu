@@ -8,53 +8,82 @@ import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import { StepSchool } from "./steps/step-school";
+import { defaultEnabledFeatures } from "@/lib/org/feature-catalog";
+import type { Feature } from "@/lib/feature-flags";
+import { StepOrganisation } from "./steps/step-organisation";
 import { StepContact } from "./steps/step-contact";
 import { StepBranding } from "./steps/step-branding";
+import { StepFeatures } from "./steps/step-features";
 import { StepReview } from "./steps/step-review";
+import { BrandMark } from "@/components/brand/logo";
 
 // ----- Schemas (per step) ------------------------------------------------
 
-export const schoolStepSchema = z.object({
-  schoolName: z.string().min(2, "School ka naam zaroori hai"),
-  type: z.enum(["SCHOOL", "COLLEGE"]),
-  board: z.enum(["CBSE", "ICSE", "STATE", "IB", "CAMBRIDGE", "NIOS", "OTHER"]),
-  city: z.string().min(2, "City likhiye"),
+const campusSchema = z.object({
+  name: z.string().min(2, "Campus name is required"),
+  city: z.string().min(2, "City is required"),
+  isPrimary: z.boolean(),
 });
 
+export const organisationStepSchema = z
+  .object({
+    name: z.string().min(2, "Organisation name is required"),
+    type: z.enum(["SCHOOL", "COLLEGE"]),
+    board: z.enum(["CBSE", "ICSE", "STATE", "IB", "CAMBRIDGE", "NIOS", "OTHER"]).optional(),
+    stream: z.enum(["ARTS", "SCIENCE", "COMMERCE", "ENGINEERING", "MEDICAL", "MIXED", "OTHER"]).optional(),
+    campuses: z.array(campusSchema).min(1, "At least one campus is required"),
+  })
+  .refine((v) => v.type !== "SCHOOL" || !!v.board, {
+    message: "Pick a board for the school",
+    path: ["board"],
+  })
+  .refine((v) => v.type !== "COLLEGE" || !!v.stream, {
+    message: "Pick a stream for the college",
+    path: ["stream"],
+  });
+
 export const contactStepSchema = z.object({
-  principalName: z.string().min(2, "Principal/admin ka naam"),
-  email: z.string().email("Sahi email daaliye"),
-  phone: z.string().regex(/^[6-9]\d{9}$/, "10-digit Indian mobile"),
-  address: z.string().min(5, "Address chahiye"),
+  principalName: z.string().min(2, "Admin name is required"),
+  email: z.string().email("Please enter a valid email"),
+  phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile"),
+  address: z.string().min(5, "Address is required"),
 });
 
 export const brandingStepSchema = z.object({
   logoDataUrl: z.string().optional(),
-  primaryColor: z.string().regex(/^#([0-9a-f]{6})$/i, "Color hex chahiye"),
+  primaryColor: z.string().regex(/^#([0-9a-f]{6})$/i, "Pick a colour"),
 });
 
-export type SchoolStepValues = z.infer<typeof schoolStepSchema>;
+export type OrganisationStepValues = z.infer<typeof organisationStepSchema>;
 export type ContactStepValues = z.infer<typeof contactStepSchema>;
 export type BrandingStepValues = z.infer<typeof brandingStepSchema>;
 
 export type OnboardingState = {
-  school: SchoolStepValues;
+  org: OrganisationStepValues;
   contact: ContactStepValues;
   branding: BrandingStepValues;
+  features: Feature[];
 };
 
 const initial: OnboardingState = {
-  school: { schoolName: "", type: "SCHOOL", board: "CBSE", city: "" },
+  org: {
+    name: "",
+    type: "SCHOOL",
+    board: "CBSE",
+    stream: undefined,
+    campuses: [{ name: "Main Campus", city: "", isPrimary: true }],
+  },
   contact: { principalName: "", email: "", phone: "", address: "" },
   branding: { logoDataUrl: undefined, primaryColor: "#2563EB" },
+  features: defaultEnabledFeatures(),
 };
 
 const STEPS = [
-  { key: "school", label: "Aapka school", caption: "Basic info" },
-  { key: "contact", label: "Contact details", caption: "Admin & address" },
-  { key: "branding", label: "Logo & branding", caption: "Identity" },
-  { key: "review", label: "Almost done!", caption: "Review & confirm" },
+  { key: "org", label: "Organisation", caption: "Type & basics" },
+  { key: "contact", label: "Contact", caption: "Admin & address" },
+  { key: "branding", label: "Branding", caption: "Logo & colour" },
+  { key: "features", label: "Features", caption: "What you need" },
+  { key: "review", label: "Review", caption: "Almost done!" },
 ] as const;
 
 // ----- Flow root ---------------------------------------------------------
@@ -81,13 +110,16 @@ export function OnboardingFlow() {
 
   async function submit() {
     setSubmitting(true);
-    // TODO(prod): POST to /api/onboarding to create School row, link Clerk
-    // metadata (publicMetadata.schoolId, role=SCHOOL_ADMIN), create
-    // Subscription (TRIAL), then redirect.
+    // TODO(prod): POST to /api/onboarding to create Organisation + Campuses,
+    // link Clerk metadata (publicMetadata.organisationId, role=ORG_ADMIN),
+    // create Subscription (TRIAL), then redirect.
     await new Promise((r) => setTimeout(r, 1100));
     setSubmitting(false);
     setDone(true);
-    toast.success("School created!", { description: "Aapka dashboard ready hai." });
+    toast.success(
+      state.org.type === "COLLEGE" ? "College created!" : "School created!",
+      { description: "Your dashboard is ready." }
+    );
     setTimeout(() => router.push("/dashboard"), 1600);
   }
 
@@ -100,12 +132,9 @@ export function OnboardingFlow() {
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 pt-6 sm:px-8">
         <div className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-primary to-blue-700 text-white shadow-glow">
-            <svg viewBox="0 0 24 24" className="size-4" fill="none">
-              <path d="M4 8 L12 4 L20 8 L20 16 L12 20 L4 16 Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-              <path d="M8 11.5 L12 13.5 L16 11.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <BrandMark />
           </span>
-          <span className="text-base font-semibold tracking-tight">Saarthi · Setup</span>
+          <span className="text-base font-semibold tracking-tight">Vidiya Setu · Setup</span>
         </div>
         <div className="text-xs font-medium tabular-nums text-muted-foreground">
           Step {Math.min(stepIdx + 1, STEPS.length)}/{STEPS.length}
@@ -128,10 +157,10 @@ export function OnboardingFlow() {
             className="mt-8"
           >
             {stepIdx === 0 && (
-              <StepSchool
-                value={state.school}
+              <StepOrganisation
+                value={state.org}
                 onValid={(v) => {
-                  setState((s) => ({ ...s, school: v }));
+                  setState((s) => ({ ...s, org: v }));
                   next();
                 }}
               />
@@ -157,6 +186,17 @@ export function OnboardingFlow() {
               />
             )}
             {stepIdx === 3 && (
+              <StepFeatures
+                type={state.org.type}
+                value={state.features}
+                onValid={(features) => {
+                  setState((s) => ({ ...s, features }));
+                  next();
+                }}
+                onBack={back}
+              />
+            )}
+            {stepIdx === 4 && (
               <StepReview
                 state={state}
                 onBack={back}
@@ -168,7 +208,7 @@ export function OnboardingFlow() {
         </AnimatePresence>
       </main>
 
-      <AnimatePresence>{done && <SuccessOverlay />}</AnimatePresence>
+      <AnimatePresence>{done && <SuccessOverlay type={state.org.type} />}</AnimatePresence>
     </div>
   );
 }
@@ -192,7 +232,7 @@ function ProgressBar({ value }: { value: number }) {
 
 function Steps({ active }: { active: number }) {
   return (
-    <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <ol className="grid grid-cols-3 gap-2 sm:grid-cols-5">
       {STEPS.map((s, i) => {
         const status: "done" | "current" | "todo" = i < active ? "done" : i === active ? "current" : "todo";
         return (
@@ -208,7 +248,7 @@ function Steps({ active }: { active: number }) {
                     : "hsl(var(--secondary))",
               }}
               className={cn(
-                "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-shadow",
+                "flex items-center gap-2 rounded-xl border px-2.5 py-2 transition-shadow",
                 status === "current" && "border-primary/50 shadow-soft",
                 status === "todo" && "border-transparent",
                 status === "done" && "border-primary/0"
@@ -226,16 +266,16 @@ function Steps({ active }: { active: number }) {
                   color: status === "done" ? "hsl(var(--primary))" : "white",
                 }}
                 className={cn(
-                  "grid size-7 place-items-center rounded-full text-xs font-semibold",
+                  "grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold",
                   status === "todo" && "text-muted-foreground"
                 )}
               >
-                {status === "done" ? <Check className="size-3.5" /> : i + 1}
+                {status === "done" ? <Check className="size-3" /> : i + 1}
               </motion.span>
               <div className="min-w-0">
                 <div
                   className={cn(
-                    "truncate text-xs font-medium leading-tight sm:text-sm",
+                    "truncate text-[11px] font-medium leading-tight sm:text-xs",
                     status === "done" ? "text-primary-foreground" : "text-foreground"
                   )}
                 >
@@ -243,7 +283,7 @@ function Steps({ active }: { active: number }) {
                 </div>
                 <div
                   className={cn(
-                    "hidden truncate text-[11px] leading-tight sm:block",
+                    "hidden truncate text-[10px] leading-tight sm:block",
                     status === "done" ? "text-primary-foreground/70" : "text-muted-foreground"
                   )}
                 >
@@ -302,7 +342,7 @@ export function StepNav({
               className="inline-flex items-center gap-2"
             >
               <Loader2 className="size-4 animate-spin" />
-              {finalStep ? "Creating school..." : "Saving..."}
+              {finalStep ? "Creating organisation..." : "Saving..."}
             </motion.span>
           ) : (
             <motion.span
@@ -331,7 +371,7 @@ export function StepNav({
 
 // ----- Success overlay (checkmark draw + confetti) -----------------------
 
-function SuccessOverlay() {
+function SuccessOverlay({ type }: { type: "SCHOOL" | "COLLEGE" }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -355,9 +395,11 @@ function SuccessOverlay() {
         >
           <DrawnCheck />
         </motion.div>
-        <h2 className="mt-6 text-2xl font-semibold tracking-tight">School ready hai! 🎉</h2>
+        <h2 className="mt-6 text-2xl font-semibold tracking-tight">
+          {type === "COLLEGE" ? "Your college is ready!" : "Your school is ready!"} 🎉
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Aapka dashboard 1 second me khulega. Pehle, ek quick tour le lijiye.
+          Your dashboard opens in a second. Take a quick tour first.
         </p>
       </motion.div>
     </motion.div>

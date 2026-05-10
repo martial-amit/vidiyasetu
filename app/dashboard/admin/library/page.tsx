@@ -4,6 +4,7 @@ import {
   listActiveIssues,
   listBooks,
   listOverdueIssues,
+  listReservations,
 } from "@/lib/library-store";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 import { LibraryClient } from "./library-client";
@@ -17,6 +18,7 @@ export default async function LibraryAdminPage() {
       books={listBooks()}
       activeIssues={listActiveIssues()}
       overdueIssues={listOverdueIssues()}
+      reservations={listReservations({ status: "active" })}
       stats={getLibraryStats()}
     />
   );

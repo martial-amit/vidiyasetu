@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { UserRole } from "@prisma/client";
 import { features, isDemoMode } from "@/lib/config";
@@ -11,7 +12,7 @@ import { features, isDemoMode } from "@/lib/config";
  * TODO(prod): replace mock branch with required Clerk auth once keys are wired.
  */
 
-export type SaarthiUser = {
+export type VidiyaSetuUser = {
   id: string;
   clerkId?: string | null;
   schoolId?: string | null;
@@ -25,11 +26,11 @@ export type SaarthiUser = {
   subscriptionActive?: boolean;
 };
 
-const DEMO_USER: SaarthiUser = {
+const DEMO_USER: VidiyaSetuUser = {
   id: "demo_user",
   clerkId: null,
   schoolId: "demo_school",
-  email: "demo@saarthi.app",
+  email: "demo@vidiyasetu.app",
   phone: "+919999912345",
   firstName: "Demo",
   lastName: "Admin",
@@ -42,8 +43,12 @@ const DEMO_USER: SaarthiUser = {
  * Returns the current user, or null if anonymous. Never throws.
  * Server-only — call from layouts, page server components, server actions, or
  * route handlers.
+ *
+ * Wrapped in React `cache()` so layout + page + nested RSCs share one Clerk
+ * round-trip per request. Without this, a typical dashboard render calls
+ * Clerk 3-4× (layout, page, components).
  */
-export async function getCurrentUser(): Promise<SaarthiUser | null> {
+export const getCurrentUser = cache(async (): Promise<VidiyaSetuUser | null> => {
   if (!features.clerk) return DEMO_USER;
 
   try {
@@ -71,16 +76,16 @@ export async function getCurrentUser(): Promise<SaarthiUser | null> {
     console.error("[auth] getCurrentUser failed", err);
     return null;
   }
-}
+});
 
 /** Redirects to /sign-in when the request is not authenticated. */
-export async function requireAuth(): Promise<SaarthiUser> {
+export async function requireAuth(): Promise<VidiyaSetuUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
   return user;
 }
 
-export async function requireRole(...roles: UserRole[]): Promise<SaarthiUser> {
+export async function requireRole(...roles: UserRole[]): Promise<VidiyaSetuUser> {
   const user = await requireAuth();
   if (!roles.includes(user.role)) redirect(rolesHome(user.role));
   return user;
@@ -92,7 +97,7 @@ export async function getSchoolId(): Promise<string | null> {
 }
 
 /** Blocks routes when subscription is expired — except billing/onboarding. */
-export async function requireActiveSubscription(): Promise<SaarthiUser> {
+export async function requireActiveSubscription(): Promise<VidiyaSetuUser> {
   const user = await requireAuth();
   if (!user.subscriptionActive && !isDemoMode) redirect("/billing");
   return user;

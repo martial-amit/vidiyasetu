@@ -22,6 +22,7 @@ import {
   Inbox,
   Crown,
   Cake,
+  ShieldCheck,
   MessageCircle,
   Wand2,
   Brain,
@@ -29,8 +30,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Feature } from "@/lib/feature-flags";
+import { terms } from "@/lib/org/terms";
+import type { Organisation, OrganisationType } from "@/lib/org/types";
 
 export type NavRole = "admin" | "teacher" | "parent";
+
+/** Keys of OrgTerms that nav labels can adapt to. */
+export type TermKey = "class" | "teacher" | "student" | "parent" | "principal" | "admission" | "campus";
 
 export interface NavItem {
   href: string;
@@ -44,6 +50,10 @@ export interface NavItem {
   flag?: Feature;
   /** "New" pip on freshly-released features */
   isNew?: boolean;
+  /** When set, label resolves from OrgTerms (plural form) at render time. */
+  labelKey?: TermKey;
+  /** Hide for one specific org type (e.g., "Hostel" mostly for COLLEGE). */
+  hideFor?: OrganisationType;
 }
 
 export interface NavGroup {
@@ -56,10 +66,10 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
     {
       items: [
         { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard, bottom: true },
-        { href: "/dashboard/admin/principal", label: "Principal", icon: Crown, flag: "principalDashboard", isNew: true },
-        { href: "/dashboard/admin/students", label: "Students", hindiHint: "vidyarthi", icon: Users, bottom: true },
-        { href: "/dashboard/admin/teachers", label: "Teachers", hindiHint: "shikshak", icon: GraduationCap },
-        { href: "/dashboard/admin/classes", label: "Classes", icon: School },
+        { href: "/dashboard/admin/principal", label: "Principal", labelKey: "principal", icon: Crown, flag: "principalDashboard", isNew: true },
+        { href: "/dashboard/admin/students", label: "Students", labelKey: "student", hindiHint: "vidyarthi", icon: Users, bottom: true },
+        { href: "/dashboard/admin/teachers", label: "Teachers", labelKey: "teacher", hindiHint: "shikshak", icon: GraduationCap },
+        { href: "/dashboard/admin/classes", label: "Classes", labelKey: "class", icon: School },
       ],
     },
     {
@@ -70,7 +80,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/admin/homework", label: "Homework", icon: BookOpen },
         { href: "/dashboard/admin/exams", label: "Exams & Results", icon: Award },
         { href: "/dashboard/admin/notices", label: "Notices", icon: Megaphone, badge: 2 },
-        { href: "/dashboard/admin/admissions", label: "Admissions", icon: Inbox, flag: "onlineAdmissions", isNew: true },
+        { href: "/dashboard/admin/admissions", label: "Admissions", labelKey: "admission", icon: Inbox, flag: "onlineAdmissions", isNew: true },
         { href: "/dashboard/admin/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
         { href: "/dashboard/admin/whatsapp-bot", label: "WhatsApp Bot", icon: MessageCircle, flag: "whatsappBot", isNew: true },
       ],
@@ -84,6 +94,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/admin/hostel", label: "Hostel", icon: Bed, flag: "hostel" },
         { href: "/dashboard/admin/staff", label: "Staff & Payroll", icon: Briefcase, flag: "staff", isNew: true },
         { href: "/dashboard/admin/id-cards", label: "ID Cards", icon: IdCard, flag: "idCards", isNew: true },
+        { href: "/dashboard/admin/no-dues", label: "No-Due Clearance", icon: ShieldCheck, flag: "noDues", isNew: true },
       ],
     },
     {
@@ -101,7 +112,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
     {
       items: [
         { href: "/dashboard/teacher", label: "Home", icon: Home, bottom: true },
-        { href: "/dashboard/teacher/classes", label: "My Classes", icon: School, bottom: true },
+        { href: "/dashboard/teacher/classes", label: "My Classes", labelKey: "class", icon: School, bottom: true },
         { href: "/dashboard/teacher/attendance", label: "Attendance", hindiHint: "haazri", icon: CalendarCheck, bottom: true },
       ],
     },
@@ -132,6 +143,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/parent/transport", label: "Transport", icon: Bus, flag: "transport", isNew: true },
         { href: "/dashboard/parent/library", label: "Library", icon: Library, flag: "library", isNew: true },
         { href: "/dashboard/parent/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
+        { href: "/dashboard/parent/no-dues", label: "No-Due Clearance", icon: ShieldCheck, flag: "noDues", isNew: true },
         { href: "/dashboard/parent/wellbeing", label: "Wellbeing", icon: Heart, flag: "wellbeing", isNew: true },
       ],
     },
@@ -162,4 +174,37 @@ export function getBottomNavItems(role: NavRole): NavItem[] {
 
 export function flatNavItems(role: NavRole): NavItem[] {
   return NAV_BY_ROLE[role].flatMap((g) => g.items);
+}
+
+// ----- Org-aware variants ------------------------------------------------
+
+/** Per-org filter: respects org.features (the per-tenant subset) AND falls
+ *  back to the global flag for items where the org hasn't opted in yet. */
+function filterForOrg(groups: NavGroup[], org: Organisation): NavGroup[] {
+  const enabled = new Set(org.features);
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => {
+        if (i.hideFor === org.type) return false;
+        if (!i.flag) return true;
+        // Per-org explicit selection wins; global default acts as fallback.
+        return enabled.has(i.flag) && isFeatureEnabled(i.flag);
+      }),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+function withTerms(items: NavItem[], type: OrganisationType): NavItem[] {
+  const t = terms(type);
+  return items.map((i) => (i.labelKey ? { ...i, label: t[i.labelKey].plural } : i));
+}
+
+export function getNavForOrg(role: NavRole, org: Organisation): NavGroup[] {
+  return filterForOrg(RAW_NAV[role], org).map((g) => ({ ...g, items: withTerms(g.items, org.type) }));
+}
+
+export function getBottomNavForOrg(role: NavRole, org: Organisation): NavItem[] {
+  const items = getNavForOrg(role, org).flatMap((g) => g.items);
+  return items.filter((i) => i.bottom).slice(0, 5);
 }

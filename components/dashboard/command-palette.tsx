@@ -40,7 +40,7 @@ export function useCommandPalette() {
   return ctx;
 }
 
-const RECENT_KEY = "saarthi.cmdk.recent";
+const RECENT_KEY = "vidiyasetu.cmdk.recent";
 
 type RecentItem = {
   id: string;

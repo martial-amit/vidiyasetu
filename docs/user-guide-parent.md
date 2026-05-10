@@ -1,8 +1,8 @@
-# Saarthi · Parent user guide
+# Vidiya Setu · Parent user guide
 
 > **For school parents** · 2-minute read · App download nahi karna padta
 
-## Saarthi kya hai?
+## Vidiya Setu kya hai?
 
 Aapke bachhe ke school ka management software. Saari important cheezein WhatsApp pe milengi:
 
@@ -15,7 +15,7 @@ Aapke bachhe ke school ka management software. Saari important cheezein WhatsApp
 ## Login
 
 1. Aapko school se phone number pe ek WhatsApp message aayega (welcome message)
-2. Saarthi.school pe jaaiye → Sign in → phone + 6-digit OTP
+2. Vidiya Setu pe jaaiye → Sign in → phone + 6-digit OTP
 3. Aapke bachhe ka dashboard khul jayega
 
 ## Important screens
@@ -70,15 +70,15 @@ Quick snapshot:
 ## Trust & privacy
 
 - Aapka data Mumbai (India) me hosted hai
-- Saarthi koi advertise nahi karta · data sell nahi karta
+- Vidiya Setu koi advertise nahi karta · data sell nahi karta
 - DPDP Act 2023 compliant — full policy at `/privacy`
 - Sirf aapke bachhe ka school dekh sakta hai data
-- Razorpay handles cards · Saarthi card details kabhi store nahi karta
+- Razorpay handles cards · Vidiya Setu card details kabhi store nahi karta
 
 ## Common questions
 
 **Q. App download karna hai?**
-A. Nahi! Phone browser me saarthi.school open karein. Chrome / Safari me "Add to Home screen" ka option chunein — app jaise feel ho jayegi.
+A. Nahi! Phone browser me vidiyasetu.school open karein. Chrome / Safari me "Add to Home screen" ka option chunein — app jaise feel ho jayegi.
 
 **Q. Hindi me available hai?**
 A. UI bilingual hai (Hindi + English mix). WhatsApp messages mostly Hinglish me. Pure Hindi ya English preference Settings me set kar sakte hain.
@@ -87,7 +87,7 @@ A. UI bilingual hai (Hindi + English mix). WhatsApp messages mostly Hinglish me.
 A. Roadmap me hai (children selector). Filhaal, har bachhe ke liye separate phone register karein agar zaroorat ho.
 
 **Q. WhatsApp pe extra messages aa rahe hain — band kar sakte hain?**
-A. School ke admin se ya humare DPO (`dpo@saarthi.school`) se contact karke specific consent withdraw kar sakte hain. Critical alerts (absent / fee overdue) zaroori hain.
+A. School ke admin se ya humare DPO (`dpo@vidiyasetu.school`) se contact karke specific consent withdraw kar sakte hain. Critical alerts (absent / fee overdue) zaroori hain.
 
 ## Help
 

@@ -106,7 +106,7 @@ export function ReportCardDocument({ data }: { data: ReportCardData }) {
         {/* Header */}
         <View style={styles.topRow}>
           <View style={styles.logoBox}>
-            <Text style={styles.logoText}>SAARTHI</Text>
+            <Text style={styles.logoText}>VIDIYA_SETU</Text>
           </View>
           <View style={styles.schoolBlock}>
             <Text style={styles.schoolName}>DAV Public School, Ludhiana</Text>
@@ -252,7 +252,7 @@ export function ReportCardDocument({ data }: { data: ReportCardData }) {
         {/* Footer */}
         <View style={styles.footer}>
           <Text>Issued: {formatDate(new Date().toISOString())}</Text>
-          <Text>Computer-generated · saarthi.app/r/{exam.id.slice(-6)}</Text>
+          <Text>Computer-generated · vidiyasetu.app/r/{exam.id.slice(-6)}</Text>
         </View>
       </Page>
     </Document>
@@ -297,7 +297,7 @@ interface PDFDownloadRenderArgs {
 }
 
 export function ReportCardDownloadLink({ data, className, children, fileName }: DownloadProps) {
-  const name = fileName ?? `Saarthi-Report-${data.row.studentName.replace(/\s+/g, "-")}-${data.exam.name.replace(/\s+/g, "-")}.pdf`;
+  const name = fileName ?? `VidiyaSetu-Report-${data.row.studentName.replace(/\s+/g, "-")}-${data.exam.name.replace(/\s+/g, "-")}.pdf`;
   const render = (args: PDFDownloadRenderArgs): React.ReactNode => {
     if (typeof children === "function") return children({ loading: args.loading });
     if (children != null) return children;

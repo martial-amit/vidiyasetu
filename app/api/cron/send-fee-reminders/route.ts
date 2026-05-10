@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
         studentName: stu.fullName,
         amount: String(Math.round(totalDue / 100)),
         dueDate: nextDue?.dueDate ?? new Date().toISOString(),
-        link: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://saarthi.school"}/dashboard/parent/fees`,
+        link: `${process.env.NEXT_PUBLIC_APP_URL ?? "https://vidiyasetu.school"}/dashboard/parent/fees`,
       },
       category: "fees",
     });

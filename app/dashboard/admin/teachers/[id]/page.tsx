@@ -95,10 +95,10 @@ export default async function TeacherDetailPage({ params }: { params: Promise<{ 
 
       <FadeIn>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard icon={Users} label="Classes assigned" value={t.classes.length} tone="primary" />
-          <StatCard icon={GraduationCap} label="Subjects" value={t.subjects.length} tone="violet" />
-          <StatCard icon={BookOpen} label="Homeworks given" value={t.homeworkCount} tone="amber" />
-          <StatCard icon={CalendarCheck} label="Attendance marked" value={t.attendanceMarkedCount} tone="success" />
+          <StatCard icon={<Users className="size-4" />} label="Classes assigned" value={t.classes.length} tone="primary" />
+          <StatCard icon={<GraduationCap className="size-4" />} label="Subjects" value={t.subjects.length} tone="violet" />
+          <StatCard icon={<BookOpen className="size-4" />} label="Homeworks given" value={t.homeworkCount} tone="amber" />
+          <StatCard icon={<CalendarCheck className="size-4" />} label="Attendance marked" value={t.attendanceMarkedCount} tone="success" />
         </div>
       </FadeIn>
 

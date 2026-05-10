@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 /**
- * Saarthi seed — populates a fresh tenant ("DAV Public School, Ludhiana") with
+ * Vidiya Setu seed — populates a fresh tenant ("DAV Public School, Ludhiana") with
  * realistic Indian-school demo data so the dashboard is meaningful out of the box.
  *
  * Idempotent: deletes existing rows for the school slug before reseeding.
@@ -101,7 +101,7 @@ const inrToPaise = (rupees: number) => rupees * 100;
 // ---------- Seed -----------------------------------------------------------
 
 async function main() {
-  console.log("🌱 Seeding Saarthi…");
+  console.log("🌱 Seeding Vidiya Setu…");
 
   // Wipe prior tenant (idempotent reseed)
   const prior = await prisma.school.findUnique({ where: { slug: SCHOOL_SLUG } });

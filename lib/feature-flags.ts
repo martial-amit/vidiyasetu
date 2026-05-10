@@ -1,5 +1,5 @@
 /**
- * Saarthi feature flags + plan tiers. Each flag can be set via env var
+ * Vidiya Setu feature flags + plan tiers. Each flag can be set via env var
  * (NEXT_PUBLIC_FEATURE_*) and defaults sensibly when unset.
  *
  * Plan tiers:
@@ -28,7 +28,8 @@ export type Phase2Feature =
   | "staff"
   | "ptChat"
   | "principalDashboard"
-  | "autoWishes";
+  | "autoWishes"
+  | "noDues";
 
 export type Phase3Feature =
   | "whatsappBot"
@@ -53,6 +54,7 @@ const DEFAULTS: Record<Feature, boolean> = {
   ptChat: false,
   principalDashboard: true,
   autoWishes: true,
+  noDues: true,
   // Phase 3
   whatsappBot: true,
   aiTeacherAssistant: true,
@@ -72,6 +74,7 @@ const ENV_KEYS: Record<Feature, string> = {
   ptChat: "NEXT_PUBLIC_FEATURE_PT_CHAT",
   principalDashboard: "NEXT_PUBLIC_FEATURE_PRINCIPAL_DASHBOARD",
   autoWishes: "NEXT_PUBLIC_FEATURE_AUTO_WISHES",
+  noDues: "NEXT_PUBLIC_FEATURE_NO_DUES",
   whatsappBot: "NEXT_PUBLIC_FEATURE_WHATSAPP_BOT",
   aiTeacherAssistant: "NEXT_PUBLIC_FEATURE_AI_TEACHER",
   predictiveInsights: "NEXT_PUBLIC_FEATURE_INSIGHTS",
@@ -90,6 +93,7 @@ export const featureLabels: Record<Feature, string> = {
   ptChat: "Parent-Teacher Chat",
   principalDashboard: "Principal Dashboard 2.0",
   autoWishes: "Birthday & Festival Wishes",
+  noDues: "No-Due Clearance",
   whatsappBot: "WhatsApp Bot",
   aiTeacherAssistant: "AI Teacher Assistant",
   predictiveInsights: "Predictive Insights",
@@ -110,6 +114,7 @@ export const PLAN_FEATURES: Record<PlanTier, Feature[]> = {
     "ptChat",
     "principalDashboard",
     "autoWishes",
+    "noDues",
   ],
   enterprise: [
     "timetable",
@@ -123,6 +128,7 @@ export const PLAN_FEATURES: Record<PlanTier, Feature[]> = {
     "ptChat",
     "principalDashboard",
     "autoWishes",
+    "noDues",
     "whatsappBot",
     "aiTeacherAssistant",
     "predictiveInsights",

@@ -10,7 +10,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useSidebarCollapsed } from "./sidebar-state";
-import { NAV_BY_ROLE, type NavItem, type NavRole } from "./nav-config";
+import { getNavForOrg, type NavItem, type NavRole } from "./nav-config";
+import { useOrganisation } from "@/components/providers/organisation-provider";
 
 interface SidebarProps {
   role: NavRole;
@@ -23,7 +24,8 @@ const SLIDE: Transition = { duration: 0.28, ease: [0.16, 1, 0.3, 1] };
 
 export function Sidebar({ role, schoolName, schoolLogo, primaryColor }: SidebarProps) {
   const { collapsed, toggle } = useSidebarCollapsed();
-  const groups = NAV_BY_ROLE[role];
+  const { org } = useOrganisation();
+  const groups = React.useMemo(() => getNavForOrg(role, org), [role, org]);
 
   return (
     <motion.aside
@@ -116,7 +118,7 @@ function SchoolHeader({
             className="min-w-0 flex-1"
           >
             <div className="truncate text-sm font-semibold leading-tight">{schoolName}</div>
-            <div className="text-[11px] text-muted-foreground">Saarthi · School OS</div>
+            <div className="text-[11px] text-muted-foreground">Vidiya Setu · School OS</div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -194,7 +196,8 @@ function SidebarItem({ item, collapsed }: { item: NavItem; collapsed: boolean })
 
 // Mobile: identical content but rendered inside a Vaul drawer
 export function MobileSidebarContent({ role, schoolName, schoolLogo, primaryColor }: SidebarProps) {
-  const groups = NAV_BY_ROLE[role];
+  const { org } = useOrganisation();
+  const groups = React.useMemo(() => getNavForOrg(role, org), [role, org]);
   return (
     <div className="flex h-full flex-col">
       <SchoolHeader collapsed={false} schoolName={schoolName} schoolLogo={schoolLogo} primaryColor={primaryColor} />

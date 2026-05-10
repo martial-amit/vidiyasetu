@@ -3,7 +3,7 @@
 import * as React from "react";
 import type { AttendanceStatus } from "@/lib/attendance-store";
 
-const KEY = "saarthi.att.queue.v1";
+const KEY = "vidiyasetu.att.queue.v1";
 
 export interface QueuedAttendance {
   id: string;

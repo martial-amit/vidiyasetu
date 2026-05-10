@@ -13,7 +13,7 @@ type ThemeContext = {
 
 const Ctx = React.createContext<ThemeContext | null>(null);
 
-const STORAGE_KEY = "saarthi.theme";
+const STORAGE_KEY = "vidiyasetu.theme";
 
 function readSystem(): "light" | "dark" {
   if (typeof window === "undefined") return "light";

@@ -12,12 +12,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { toast } from "@/components/ui/toast";
 
 const schema = z.object({
-  name: z.string().min(2, "Naam likhiye"),
-  schoolName: z.string().min(2, "School ka naam zaroori hai"),
+  name: z.string().min(2, "Please enter your name"),
+  schoolName: z.string().min(2, "School name is required"),
   phone: z
     .string()
-    .regex(/^[6-9]\d{9}$/, "10-digit Indian mobile number daaliye"),
-  city: z.string().min(2, "City likhiye"),
+    .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number"),
+  city: z.string().min(2, "Please enter your city"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -34,8 +34,8 @@ export function DemoCta() {
   async function onSubmit(values: FormValues) {
     // TODO: wire up to /api/demo when backend is ready (Razorpay/AiSensy/etc.).
     await new Promise((r) => setTimeout(r, 900));
-    toast.success("Demo book ho gaya!", {
-      description: `${values.name}, hum 24 ghante me call karenge.`,
+    toast.success("Demo booked!", {
+      description: `${values.name}, we&apos;ll call you within 24 hours.`,
     });
     setSubmitted(true);
   }
@@ -54,11 +54,11 @@ export function DemoCta() {
                   Free demo · 24-hour setup
                 </span>
                 <h2 className="mt-5 text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
-                  Aaj hi shuru karein.
+                  Get started today.
                 </h2>
                 <p className="mt-4 max-w-md text-balance text-base text-white/70">
-                  Aapka school, aapki language, aapki speed. Form bhariye — hamari team
-                  24 ghante ke andar contact karegi.
+                  Your school, your language, your speed. Fill out the form — our team will
+                  reach out within 24 hours.
                 </p>
                 <div className="mt-6 hidden flex-wrap gap-x-6 gap-y-2 text-sm text-white/70 lg:flex">
                   <Bullet>3 months free</Bullet>
@@ -86,7 +86,7 @@ export function DemoCta() {
                             name="name"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-foreground/80">Aapka naam</FormLabel>
+                                <FormLabel className="text-foreground/80">Your name</FormLabel>
                                 <FormControl>
                                   <InputWithIcon icon={<User className="size-4" />} placeholder="Ramesh Yadav" {...field} />
                                 </FormControl>
@@ -99,7 +99,7 @@ export function DemoCta() {
                             name="schoolName"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-foreground/80">School ka naam</FormLabel>
+                                <FormLabel className="text-foreground/80">School name</FormLabel>
                                 <FormControl>
                                   <InputWithIcon icon={<School className="size-4" />} placeholder="Vidya Mandir Public School" {...field} />
                                 </FormControl>
@@ -156,15 +156,14 @@ export function DemoCta() {
                               </>
                             ) : (
                               <>
-                                Free Demo Book Karein
+                                Book a free demo
                                 <ArrowRight className="size-4" />
                               </>
                             )}
                           </Button>
                           <p className="text-center text-[11px] text-muted-foreground">
-                            Submit karke aap hamari{" "}
-                            <a href="#" className="underline underline-offset-2">privacy policy</a>{" "}
-                            se sehmati dete hain.
+                            By submitting, you agree to our{" "}
+                            <a href="#" className="underline underline-offset-2">privacy policy</a>.
                           </p>
                         </form>
                       </Form>
@@ -245,9 +244,9 @@ function ThankYouState({ name, onReset }: { name: string; onReset: () => void })
       >
         <CheckCircle2 className="size-8" />
       </motion.div>
-      <h3 className="mt-5 text-2xl font-semibold tracking-tight">Shukriya, {name.split(" ")[0]}!</h3>
+      <h3 className="mt-5 text-2xl font-semibold tracking-tight">Thank you, {name.split(" ")[0]}!</h3>
       <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-        Aapki demo book ho gayi hai. Hamari team agle 24 ghante me aapko WhatsApp pe contact karegi.
+        Your demo is booked. Our team will reach out on WhatsApp within the next 24 hours.
       </p>
       <Button variant="ghost" size="sm" className="mt-6" onClick={onReset}>
         Book another demo

@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Terms of service",
-  description: "Saarthi Technologies Pvt Ltd — terms governing use of saarthi.school.",
+  description: "Vidiya Setu Technologies Pvt Ltd — terms governing use of vidiyasetu.school.",
 };
 
 export default function TermsPage() {
@@ -8,17 +8,17 @@ export default function TermsPage() {
     <>
       <h1>Terms of service</h1>
       <p className="lead">
-        These terms govern your school&apos;s use of Saarthi (saarthi.school). They&apos;re written
+        These terms govern your school&apos;s use of Vidiya Setu (vidiyasetu.school). They&apos;re written
         in plain English — no clever lawyering. By creating an account you agree to them.
       </p>
       <p className="text-xs text-muted-foreground">Last updated: 1 January 2026 · Version 1.2</p>
 
       <h2>1. Who we are</h2>
       <p>
-        Saarthi is operated by Saarthi Technologies Private Limited (&quot;Saarthi&quot;,
+        Vidiya Setu is operated by Vidiya Setu Technologies Private Limited (&quot;Vidiya Setu&quot;,
         &quot;we&quot;), a company incorporated in India with CIN U72900XX2025PTCXXXXXX,
         registered at Pune, Maharashtra. Reach us at{" "}
-        <a href="mailto:hello@saarthi.school">hello@saarthi.school</a> or our WhatsApp support
+        <a href="mailto:hello@vidiyasetu.school">hello@vidiyasetu.school</a> or our WhatsApp support
         number listed on the <a href="/help">Help page</a>.
       </p>
 
@@ -36,7 +36,7 @@ export default function TermsPage() {
       </ul>
 
       <h2>3. Acceptable use</h2>
-      <p>Don&apos;t use Saarthi to:</p>
+      <p>Don&apos;t use Vidiya Setu to:</p>
       <ul>
         <li>send spam, phishing or any unsolicited bulk messages</li>
         <li>upload illegal, infringing, or sexually explicit content</li>
@@ -47,7 +47,7 @@ export default function TermsPage() {
 
       <h2>4. Subscription &amp; payments</h2>
       <p>
-        Saarthi pricing is per-student per-month (₹15 Starter, ₹25 Pro, custom Enterprise).
+        Vidiya Setu pricing is per-student per-month (₹15 Starter, ₹25 Pro, custom Enterprise).
         Each new school gets the first 3 months free, no card required. After the trial ends
         you&apos;ll be billed monthly via Razorpay; you can cancel any time. See{" "}
         <a href="/refund">refund policy</a> for refund mechanics.
@@ -97,7 +97,7 @@ export default function TermsPage() {
       </p>
 
       <p className="mt-12 text-sm text-muted-foreground">
-        Questions? <a href="mailto:legal@saarthi.school">legal@saarthi.school</a> — actual
+        Questions? <a href="mailto:legal@vidiyasetu.school">legal@vidiyasetu.school</a> — actual
         humans, not a bot.
       </p>
     </>

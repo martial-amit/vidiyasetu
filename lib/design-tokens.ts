@@ -1,5 +1,5 @@
 /**
- * Saarthi design tokens — single source of truth for non-Tailwind contexts
+ * Vidiya Setu design tokens — single source of truth for non-Tailwind contexts
  * (charts, PDFs, programmatic styles). Tailwind reads colors from CSS vars in
  * globals.css; keep these in sync.
  */

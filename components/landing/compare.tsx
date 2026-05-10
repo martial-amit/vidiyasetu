@@ -7,21 +7,21 @@ import { cn } from "@/lib/utils";
 import { SectionHeader } from "./features-bento";
 
 const before = [
-  { icon: Clock4, title: "Roz 30 min attendance register", sub: "Pen, paper, finger crossing." },
-  { icon: AlertTriangle, title: "Late fees defaulter list", sub: "Excel sheet jo kabhi update nahi hoti." },
-  { icon: MessageSquareOff, title: "Parents ko 50 phone calls", sub: "Aadhi calls miss ho jaati hain." },
-  { icon: BookX, title: "Homework note book me", sub: "Bachcha bhool jaata hai, parent ko pata nahi." },
-  { icon: FileWarning, title: "Result card hand-written", sub: "Galtiyan, rewrites, late distribution." },
-  { icon: IndianRupee, title: "Fees cash + cheque", sub: "Reconciliation horror story." },
+  { icon: Clock4, title: "30 min daily on attendance register", sub: "Pen, paper, fingers crossed." },
+  { icon: AlertTriangle, title: "Late-fees defaulter list", sub: "An Excel sheet that&apos;s never up to date." },
+  { icon: MessageSquareOff, title: "50 phone calls to parents", sub: "Half the calls go unanswered." },
+  { icon: BookX, title: "Homework in a notebook", sub: "Kids forget; parents have no idea." },
+  { icon: FileWarning, title: "Hand-written report cards", sub: "Mistakes, rewrites, late distribution." },
+  { icon: IndianRupee, title: "Fees in cash + cheque", sub: "A reconciliation horror story." },
 ];
 
 const after = [
-  { icon: Zap, title: "30 second me ho gaya", sub: "Tap, tap, done. Excel auto-export." },
-  { icon: ShieldCheck, title: "Defaulter list real-time", sub: "Auto-reminder WhatsApp pe har Monday." },
-  { icon: MessageCircle, title: "Parents ko ek click pe msg", sub: "Bilingual templates, delivery proof." },
-  { icon: BookX, title: "Homework photo + notification", sub: "Parents ko 7 baje aaya hai message." },
-  { icon: FileCheck2, title: "Result PDF, branded, instant", sub: "Excel se import → 200 PDFs in 1 min." },
-  { icon: BadgeCheck, title: "UPI / Razorpay / Cash — all in one", sub: "Receipt auto-generate, GST ready." },
+  { icon: Zap, title: "Done in 30 seconds", sub: "Tap, tap, done. Auto-exports to Excel." },
+  { icon: ShieldCheck, title: "Real-time defaulter list", sub: "Auto-reminders on WhatsApp every Monday." },
+  { icon: MessageCircle, title: "One-click parent messaging", sub: "Bilingual templates, delivery proof." },
+  { icon: BookX, title: "Homework photo + notification", sub: "Parents notified by 7 PM, every day." },
+  { icon: FileCheck2, title: "Branded PDF result cards, instant", sub: "Import from Excel → 200 PDFs in a minute." },
+  { icon: BadgeCheck, title: "UPI / Razorpay / Cash — all in one", sub: "Auto receipts, GST-ready." },
 ];
 
 export function CompareSection() {
@@ -32,21 +32,21 @@ export function CompareSection() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-grid mask-fade-y opacity-40" />
       <div className="container">
         <SectionHeader
-          eyebrow="Pehle vs Saarthi ke baad"
+          eyebrow="Before vs after Vidiya Setu"
           title={
             <>
-              Roz ki tension. <span className="text-primary">Ab khatam.</span>
+              The daily grind. <span className="text-primary">Gone.</span>
             </>
           }
-          subtitle="Toggle dabaiye aur dekhiye kya badalta hai. Real schools ne yehi feedback diya hai."
+          subtitle="Flip the toggle and see what changes. Real schools shared this exact feedback."
         />
 
         <div className="mx-auto mt-10 max-w-3xl">
           <div className="mx-auto inline-flex w-full max-w-md rounded-full border bg-background p-1 shadow-soft-sm">
             {(
               [
-                { v: "before", label: "Pehle (Manual)", emoji: "😩" },
-                { v: "after", label: "Saarthi ke baad", emoji: "✨" },
+                { v: "before", label: "Before (Manual)", emoji: "😩" },
+                { v: "after", label: "After Vidiya Setu", emoji: "✨" },
               ] as const
             ).map((opt) => (
               <button

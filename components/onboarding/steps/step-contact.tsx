@@ -6,7 +6,7 @@ import { Mail, MapPin, Phone, User } from "lucide-react";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { contactStepSchema, type ContactStepValues, StepNav } from "../onboarding-flow";
-import { Heading } from "./step-school";
+import { Heading } from "./step-organisation";
 
 interface Props {
   value: ContactStepValues;
@@ -25,7 +25,7 @@ export function StepContact({ value, onValid, onBack }: Props) {
     <div>
       <Heading
         title="Contact details ☎️"
-        subtitle="Hum aapko WhatsApp pe aur email pe important updates bhejenge."
+        subtitle="We'll send important updates over WhatsApp and email."
       />
 
       <Form {...form}>
@@ -35,7 +35,7 @@ export function StepContact({ value, onValid, onBack }: Props) {
             name="principalName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Principal / Admin ka naam</FormLabel>
+                <FormLabel>Admin name</FormLabel>
                 <FormControl>
                   <IconInput icon={<User className="size-4" />} placeholder="Harpreet Singh" autoFocus {...field} />
                 </FormControl>
@@ -92,7 +92,7 @@ export function StepContact({ value, onValid, onBack }: Props) {
             name="address"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>School ka address</FormLabel>
+                <FormLabel>Address</FormLabel>
                 <FormControl>
                   <IconInput
                     icon={<MapPin className="size-4" />}

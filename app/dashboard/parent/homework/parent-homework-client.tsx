@@ -1,13 +1,22 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { CalendarClock, Camera, CheckCircle2, Clock, Loader2, MessageSquare, Sparkles, Upload, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
-import type { HomeworkDTO, HomeworkStatus } from "@/lib/homework-store";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import type { HomeworkDTO, HomeworkStatus, HomeworkSubmissionDTO } from "@/lib/homework-store";
 import { markHomeworkDone } from "@/app/actions/homework";
 import { cn, formatDate } from "@/lib/utils";
 import { toast } from "@/components/ui/toast";
@@ -15,6 +24,9 @@ import { toast } from "@/components/ui/toast";
 interface Item extends HomeworkDTO {
   status: HomeworkStatus;
   markedDoneAt: string | null;
+  submissionPhotoUrl?: string | null;
+  submissionNote?: string | null;
+  teacherReview?: HomeworkSubmissionDTO["teacherReview"];
 }
 
 interface Props {
@@ -48,19 +60,35 @@ export function ParentHomeworkClient({ child, initialList, dueTodayCount, overdu
   const qc = useQueryClient();
   const [filter, setFilter] = React.useState<Filter>("All");
   const [list, setList] = React.useState<Item[]>(initialList);
+  const [submitFor, setSubmitFor] = React.useState<Item | null>(null);
 
   const markMutation = useMutation({
-    mutationFn: (homeworkId: string) => markHomeworkDone(homeworkId, child.id),
-    onMutate: (homeworkId) => {
+    mutationFn: (input: { homeworkId: string; photoUrl?: string | null; note?: string | null }) =>
+      markHomeworkDone(input.homeworkId, child.id, { photoUrl: input.photoUrl, note: input.note }),
+    onSuccess: (_res, input) => {
       setList((prev) =>
         prev.map((h) =>
-          h.id === homeworkId ? { ...h, status: "SUBMITTED", markedDoneAt: new Date().toISOString() } : h
+          h.id === input.homeworkId
+            ? {
+                ...h,
+                status: "SUBMITTED",
+                markedDoneAt: new Date().toISOString(),
+                submissionPhotoUrl: input.photoUrl ?? h.submissionPhotoUrl ?? null,
+                submissionNote: input.note ?? h.submissionNote ?? null,
+                teacherReview: null,
+              }
+            : h
         )
       );
-      toast.success("Marked as done 🎉", { description: "Teacher ko notify kar diya." });
+      setSubmitFor(null);
+      toast.success("Submitted 🎉", {
+        description: input.photoUrl
+          ? "Photo teacher ko bhej diya — review aate hi notification milega."
+          : "Teacher ko notify kar diya.",
+      });
     },
     onError: () => {
-      toast.error("Update fail");
+      toast.error("Submit fail — net check karein");
       qc.invalidateQueries({ queryKey: ["parent-homework"] });
     },
   });
@@ -160,7 +188,8 @@ export function ParentHomeworkClient({ child, initialList, dueTodayCount, overdu
                     <HomeworkRow
                       key={h.id}
                       hw={h}
-                      onMarkDone={() => markMutation.mutate(h.id)}
+                      onSubmit={() => setSubmitFor(h)}
+                      onMarkDone={() => markMutation.mutate({ homeworkId: h.id })}
                     />
                   ))}
                 </AnimatePresence>
@@ -169,11 +198,20 @@ export function ParentHomeworkClient({ child, initialList, dueTodayCount, overdu
           ))}
         </div>
       )}
+
+      <SubmitDialog
+        item={submitFor}
+        loading={markMutation.isPending}
+        onClose={() => setSubmitFor(null)}
+        onSubmit={(payload) =>
+          markMutation.mutate({ homeworkId: payload.homeworkId, photoUrl: payload.photoUrl, note: payload.note })
+        }
+      />
     </div>
   );
 }
 
-function HomeworkRow({ hw, onMarkDone }: { hw: Item; onMarkDone: () => void }) {
+function HomeworkRow({ hw, onSubmit, onMarkDone }: { hw: Item; onSubmit: () => void; onMarkDone: () => void }) {
   const tint = SUBJECT_TINTS[hw.subjectCode] ?? SUBJECT_TINTS.MATH!;
   const icon = SUBJECT_ICON[hw.subjectCode] ?? "📚";
   const due = new Date(hw.dueDate);
@@ -222,6 +260,49 @@ function HomeworkRow({ hw, onMarkDone }: { hw: Item; onMarkDone: () => void }) {
           </div>
         </div>
       </div>
+      {/* Submitted preview (photo + note + teacher review) */}
+      {hw.status === "SUBMITTED" && (hw.submissionPhotoUrl || hw.submissionNote || hw.teacherReview) && (
+        <div className="relative mt-3 space-y-2 border-t pt-3">
+          {hw.submissionPhotoUrl && (
+            <a
+              href={hw.submissionPhotoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block overflow-hidden rounded-lg border bg-secondary"
+            >
+              <Image
+                src={hw.submissionPhotoUrl}
+                alt="Submission"
+                width={400}
+                height={200}
+                className="h-32 w-full object-cover transition-transform hover:scale-[1.02]"
+                unoptimized
+              />
+            </a>
+          )}
+          {hw.submissionNote && (
+            <p className="text-xs text-muted-foreground">
+              <MessageSquare className="-mt-0.5 mr-1 inline size-3" />
+              {hw.submissionNote}
+            </p>
+          )}
+          {hw.teacherReview && (
+            <div
+              className={cn(
+                "rounded-md border px-2 py-1.5 text-xs",
+                hw.teacherReview.status === "APPROVED"
+                  ? "border-emerald-200/60 bg-emerald-50/60 text-emerald-800"
+                  : "border-amber-200/60 bg-amber-50/60 text-amber-800"
+              )}
+            >
+              <span className="font-medium">{hw.teacherReview.reviewerName}:</span>{" "}
+              {hw.teacherReview.status === "APPROVED" ? "Approved ✓" : "Needs rework"}
+              {hw.teacherReview.comment && <> — {hw.teacherReview.comment}</>}
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="relative mt-3 flex items-center justify-end gap-2 border-t pt-3">
         {hw.status === "SUBMITTED" ? (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
@@ -236,11 +317,122 @@ function HomeworkRow({ hw, onMarkDone }: { hw: Item; onMarkDone: () => void }) {
             Done {hw.markedDoneAt ? formatDate(hw.markedDoneAt, { short: true }) : ""}
           </span>
         ) : (
-          <Button onClick={onMarkDone} size="sm" className="bg-emerald-500 text-white hover:bg-emerald-600">
-            <CheckCircle2 className="size-3.5" /> Mark as done
-          </Button>
+          <>
+            <Button onClick={onSubmit} size="sm" variant="outline" className="border-primary/30 text-primary">
+              <Camera className="size-3.5" /> Submit with photo
+            </Button>
+            <Button onClick={onMarkDone} size="sm" className="bg-emerald-500 text-white hover:bg-emerald-600">
+              <CheckCircle2 className="size-3.5" /> Mark done
+            </Button>
+          </>
         )}
       </div>
     </motion.li>
+  );
+}
+
+function SubmitDialog({
+  item,
+  loading,
+  onClose,
+  onSubmit,
+}: {
+  item: Item | null;
+  loading: boolean;
+  onClose: () => void;
+  onSubmit: (input: { homeworkId: string; photoUrl: string | null; note: string }) => void;
+}) {
+  const [photoDataUrl, setPhotoDataUrl] = React.useState<string | null>(null);
+  const [note, setNote] = React.useState("");
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+
+  React.useEffect(() => {
+    if (!item) {
+      setPhotoDataUrl(null);
+      setNote("");
+    }
+  }, [item]);
+
+  function handleFile(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo bahut bada hai", { description: "Max 5MB ka photo upload karein." });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setPhotoDataUrl(reader.result as string);
+    reader.onerror = () => toast.error("Photo load nahi hua");
+    reader.readAsDataURL(file);
+  }
+
+  return (
+    <Dialog open={!!item} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Submit homework</DialogTitle>
+          <DialogDescription>
+            {item?.subjectName} · {item?.title}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-3">
+          {photoDataUrl ? (
+            <div className="relative overflow-hidden rounded-lg border">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photoDataUrl} alt="Notebook preview" className="max-h-72 w-full object-contain bg-secondary" />
+              <button
+                onClick={() => setPhotoDataUrl(null)}
+                className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-foreground/80 text-background"
+                aria-label="Remove photo"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-secondary/40 px-4 py-8 text-sm text-muted-foreground hover:border-primary/40 hover:text-primary"
+            >
+              <Upload className="size-6" />
+              <span className="font-medium">Notebook ka photo daalein</span>
+              <span className="text-xs">Tap to take photo or upload (max 5MB)</span>
+            </button>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => handleFile(e.target.files?.[0])}
+          />
+
+          <textarea
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Note for teacher (optional) — e.g., 'Q5 me confusion thi'"
+            rows={3}
+            className="w-full rounded-lg border bg-card p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button variant="ghost" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            onClick={() =>
+              item && onSubmit({ homeworkId: item.id, photoUrl: photoDataUrl, note: note.trim() })
+            }
+            disabled={loading || (!photoDataUrl && !note.trim())}
+            className="bg-emerald-500 text-white hover:bg-emerald-600"
+          >
+            {loading ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
+            Submit
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
