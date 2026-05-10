@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
+import { EmptyState } from "@/components/shared/empty-state";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { EVENT_CATEGORIES, type EventCategory, type EventDTO, type RsvpStatus } from "@/lib/events-store";
@@ -148,16 +149,22 @@ export function ParentEventsClient({ events, child }: Props) {
       {/* List */}
       <AnimatePresence mode="popLayout">
         {filtered.length === 0 ? (
-          <motion.div
+          <EmptyState
             key="empty"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center rounded-2xl border bg-card px-6 py-16 text-center"
-          >
-            <CalendarDays className="size-10 text-muted-foreground/50" />
-            <p className="mt-3 text-sm font-medium">No events.</p>
-            <p className="mt-1 text-xs text-muted-foreground">Check back soon.</p>
-          </motion.div>
+            icon={CalendarDays}
+            tone="violet"
+            variant="card"
+            title={
+              filter === "past"
+                ? "No past events to look back on yet"
+                : "Koi event scheduled nahi hai"
+            }
+            description={
+              filter === "past"
+                ? "Once events happen, you'll see them here with photos."
+                : "School ki taraf se naya event jaise hi aayega, yahaan turant dikh jayega."
+            }
+          />
         ) : (
           <ol className="space-y-3">
             <AnimatePresence mode="popLayout">
