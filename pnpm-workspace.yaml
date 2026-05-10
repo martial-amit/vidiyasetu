@@ -1,8 +1,15 @@
-allowBuilds:
-  '@clerk/shared': set this to true or false
-  '@prisma/client': set this to true or false
-  '@prisma/engines': set this to true or false
-  esbuild: set this to true or false
-  prisma: set this to true or false
-  sharp: set this to true or false
-  unrs-resolver: set this to true or false
+# pnpm workspace config. Single-package repo so `packages` is just '.'.
+# `onlyBuiltDependencies` whitelists the packages whose install scripts
+# we want to run — pnpm v10 silently skips them otherwise, which would
+# break Prisma client generation and the sharp image pipeline.
+packages:
+  - '.'
+
+onlyBuiltDependencies:
+  - '@clerk/shared'
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+  - sharp
+  - unrs-resolver
