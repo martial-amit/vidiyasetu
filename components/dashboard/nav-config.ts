@@ -22,6 +22,7 @@ import {
   Inbox,
   Crown,
   Cake,
+  MessageCircle,
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Feature } from "@/lib/feature-flags";
@@ -68,6 +69,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/admin/notices", label: "Notices", icon: Megaphone, badge: 2 },
         { href: "/dashboard/admin/admissions", label: "Admissions", icon: Inbox, flag: "onlineAdmissions", isNew: true },
         { href: "/dashboard/admin/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
+        { href: "/dashboard/admin/whatsapp-bot", label: "WhatsApp Bot", icon: MessageCircle, flag: "whatsappBot", isNew: true },
       ],
     },
     {
