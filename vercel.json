@@ -3,7 +3,10 @@
   "framework": "nextjs",
   "regions": ["bom1"],
   "crons": [
-    { "path": "/api/cron/process-whatsapp", "schedule": "* * * * *" }
+    { "path": "/api/cron/process-whatsapp", "schedule": "* * * * *" },
+    { "path": "/api/cron/send-fee-reminders", "schedule": "30 4 * * *" },
+    { "path": "/api/cron/check-low-attendance", "schedule": "30 5 * * *" },
+    { "path": "/api/cron/cleanup", "schedule": "30 20 * * *" }
   ],
   "headers": [
     {
