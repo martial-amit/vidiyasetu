@@ -99,7 +99,6 @@ function buildClient() {
 }
 
 declare global {
-  // eslint-disable-next-line no-var
   var __saarthi_prisma__: ReturnType<typeof buildClient> | undefined;
 }
 
