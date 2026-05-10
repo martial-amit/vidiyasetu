@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import {
   BarChart3,
   Building2,
+  Gauge,
   HeartPulse,
   LifeBuoy,
   Receipt,
@@ -25,6 +26,7 @@ const NAV: NavLink[] = [
   { href: "/admin", label: "Overview", icon: TrendingUp },
   { href: "/admin/schools", label: "Schools", icon: Building2 },
   { href: "/admin/billing", label: "Billing", icon: Receipt },
+  { href: "/admin/quotas", label: "Quotas", icon: Gauge },
   { href: "/admin/support", label: "Support", icon: LifeBuoy },
   { href: "/admin/system", label: "System health", icon: HeartPulse },
   { href: "/admin/incidents", label: "Incidents", icon: ShieldAlert },

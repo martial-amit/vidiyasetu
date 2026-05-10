@@ -10,6 +10,7 @@ import {
 import { listImpersonations, listTickets } from "@/lib/ops-store";
 import { SubscriptionActions } from "./subscription-actions";
 import { ImpersonateButton } from "./impersonate-button";
+import { QuotaPanel } from "./quota-panel";
 
 export const metadata = { title: "Ops · School" };
 
@@ -187,6 +188,9 @@ export default async function SchoolDetailPage({
               ))}
             </ol>
           </section>
+
+          {/* Quotas */}
+          <QuotaPanel schoolId={profile.schoolId} />
 
           {/* GST */}
           <section className="rounded-2xl border bg-card p-5 shadow-soft-sm">

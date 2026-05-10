@@ -8,6 +8,7 @@ import {
   unknownParentReply,
 } from "@/lib/whatsapp-bot";
 import { isFeatureEnabled } from "@/lib/feature-flags";
+import { enforceRateLimit } from "@/lib/quota-middleware";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -115,6 +116,12 @@ export async function POST(req: NextRequest) {
   if (!isFeatureEnabled("whatsappBot")) {
     return NextResponse.json({ ok: false, error: "whatsapp bot disabled" }, { status: 404 });
   }
+
+  // Per-school (or per-IP) rate limit so a single bad actor or runaway
+  // provider retry can't drown the bot. 240 req/min is plenty for a
+  // 1000-parent school.
+  const limited = enforceRateLimit(req, { limit: 240, windowMs: 60_000, bucket: "whatsapp-bot" });
+  if (limited) return limited;
 
   let body: unknown;
   try {
