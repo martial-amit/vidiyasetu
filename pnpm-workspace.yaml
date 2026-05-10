@@ -1,15 +1,16 @@
 # pnpm workspace config. Single-package repo so `packages` is just '.'.
-# `onlyBuiltDependencies` whitelists the packages whose install scripts
-# we want to run — pnpm v10 silently skips them otherwise, which would
-# break Prisma client generation and the sharp image pipeline.
+# pnpm v11 enforces explicit approval of every package install script
+# via `allowBuilds`. Setting these to `true` lets Prisma generate its
+# client + esbuild compile its native binary at install time. Setting
+# to `false` would explicitly skip them.
 packages:
   - '.'
 
-onlyBuiltDependencies:
-  - '@clerk/shared'
-  - '@prisma/client'
-  - '@prisma/engines'
-  - esbuild
-  - prisma
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  '@clerk/shared': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true

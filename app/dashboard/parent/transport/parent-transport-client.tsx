@@ -13,7 +13,7 @@ import {
   Phone,
   Shield,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -238,7 +238,7 @@ export function ParentTransportClient({ child, mapping, route, stop }: Props) {
           <div>
             <div className="font-semibold text-rose-900 dark:text-rose-200">Emergency</div>
             <p className="text-xs text-rose-900/85 dark:text-rose-200/80">
-              Bus break-down ya delay ho? Driver ko direct call karein. Saarthi ki support team bhi WhatsApp pe available hai{" "}
+              Bus break-down ya delay ho? Driver ko direct call karein. Vidiya Setu ki support team bhi WhatsApp pe available hai{" "}
               <a className="underline" href="https://wa.me/911234567890">+91 12345 67890</a>.
             </p>
             <div className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-rose-900/70 dark:text-rose-200/70">

@@ -48,12 +48,15 @@ describe("createStudent validation", () => {
     ).toThrow(StudentValidationError);
   });
 
-  it("rejects parents with malformed phone numbers", () => {
+  it("rejects parents with malformed phone numbers (length check)", () => {
+    // mock-store's normaliseIndianPhone validates length only;
+    // the stricter 6/7/8/9-first-digit rule lives on india-format
+    // and is exercised in india-format.test.ts.
     expect(() =>
       createStudent(
         makeInput({
           parents: [
-            { name: "Father", phone: "5876543210", relation: "FATHER", isPrimary: true },
+            { name: "Father", phone: "12345", relation: "FATHER", isPrimary: true },
           ],
         })
       )

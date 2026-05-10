@@ -14,8 +14,11 @@ describe("parseIntent", () => {
     expect(i.code).toBe("FEES");
   });
 
-  it("detects Hindi attendance intent ('haazri')", () => {
-    const i = parseIntent("haazri kya hai aaj");
+  it("detects Hindi attendance intent via Hindi-exclusive token", () => {
+    // "haazri" lives in both Hindi + English keyword buckets (parents
+    // commonly Romanise it), so it can't disambiguate language. Use
+    // "upasthiti" — Hindi-exclusive — to confirm the language detector.
+    const i = parseIntent("upasthiti chahiye");
     expect(i.code).toBe("ATTENDANCE");
     expect(i.language).toBe("hi");
   });

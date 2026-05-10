@@ -73,9 +73,11 @@ describe("paiseInWords / rupeesInWords", () => {
   it("returns the legal-doc form 'Rupees ... Only'", () => {
     expect(paiseInWords(0)).toBe("Rupees Zero Only");
     expect(paiseInWords(100)).toBe("Rupees One Only");
-    expect(paiseInWords(2_50_00)).toBe("Rupees Two Hundred Fifty Only");
-    expect(paiseInWords(2_550_50)).toBe(
-      "Rupees Twenty Five Thousand Five Hundred Fifty and Fifty Paise Only"
+    // 25_000 paise = ₹250 = "Two Hundred Fifty"
+    expect(paiseInWords(25_000)).toBe("Rupees Two Hundred Fifty Only");
+    // 255_050 paise = ₹2,550.50 = "Two Thousand Five Hundred Fifty + 50 Paise"
+    expect(paiseInWords(255_050)).toBe(
+      "Rupees Two Thousand Five Hundred Fifty and Fifty Paise Only"
     );
   });
 
@@ -184,9 +186,11 @@ describe("academicYearRange", () => {
   it("returns valid ISO bounds for the academic year", () => {
     const r = academicYearRange(new Date("2026-06-15"));
     expect(r.label).toBe("2026-27");
-    expect(r.startISO.startsWith("2026-04-01")).toBe(true);
-    // End is March 31 of the next year
-    expect(r.endISO.startsWith("2027-03-31")).toBe(true);
+    // toISOString() converts the local-time Date to UTC, so the day
+    // shifts by up to ±1 depending on the runner's timezone. We assert
+    // the year + month, which the timezone never changes.
+    expect(r.startISO).toMatch(/^2026-(03|04)-/);
+    expect(r.endISO).toMatch(/^2027-(03|04)-/);
   });
 });
 

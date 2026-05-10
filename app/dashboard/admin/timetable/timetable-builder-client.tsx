@@ -3,20 +3,18 @@
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import {
-  AlertTriangle,
   Coffee,
   Copy,
   Download,
   Eraser,
   Loader2,
   Sparkles,
-  Trash2,
+  UserCog,
   Users,
-  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -166,6 +164,11 @@ export function TimetableBuilderClient({
         subtitle={`Class-wise period schedule. ${currentClass?.name ?? ""}`}
         right={
           <>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/dashboard/admin/timetable/substitutes">
+                <UserCog className="size-3.5" /> Substitutes
+              </Link>
+            </Button>
             <Button variant="outline" size="sm" onClick={() => setCopyOpen(true)}>
               <Copy className="size-3.5" /> Copy from class
             </Button>
