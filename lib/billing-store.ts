@@ -273,7 +273,7 @@ function deterministicHash(s: string, mod: number): number {
 function bootstrap() {
   if (subscriptions.size > 0) return;
 
-  SCHOOL_NAMES.forEach(([name, city, state, intraState], i) => {
+  SCHOOL_NAMES.forEach(([name, city, state], i) => {
     const schoolId = `sch_${String(i + 1).padStart(3, "0")}`;
     const tierBucket = deterministicHash(schoolId, 100);
     const plan: PlanTier = tierBucket < 35 ? "free" : tierBucket < 75 ? "pro" : "enterprise";
