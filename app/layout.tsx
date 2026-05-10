@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CustomCursor } from "@/components/shared/custom-cursor";
 import { PageTransition } from "@/components/animations";
+import { AuthProvider } from "@/components/providers/auth-provider";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -42,11 +44,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${devanagari.variable} font-sans`}>
-        <TooltipProvider delayDuration={120}>
-          <CustomCursor />
-          <PageTransition>{children}</PageTransition>
-          <Toaster />
-        </TooltipProvider>
+        <AuthProvider>
+          <ThemeProvider>
+            <TooltipProvider delayDuration={120}>
+              <CustomCursor />
+              <PageTransition>{children}</PageTransition>
+              <Toaster />
+            </TooltipProvider>
+          </ThemeProvider>
+        </AuthProvider>
       </body>
     </html>
   );
