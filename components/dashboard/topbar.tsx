@@ -2,20 +2,29 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Bell, Menu, Moon, Search, Sun, LogOut, UserRound, Settings, Languages } from "lucide-react";
+import { Bell, Menu, Moon, Search, Sun, LogOut, UserRound, Settings, Languages, MapPin, Sparkles } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "@/components/providers/theme-provider";
+import { useLanguage } from "@/components/providers/language-provider";
+import { useOrganisation } from "@/components/providers/organisation-provider";
+import { LANG_LABEL, type Lang } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { MobileSidebarContent } from "./sidebar";
 import { useCommandPalette } from "./command-palette";
 import { FeedbackButton } from "@/components/admin/feedback-button";
@@ -37,6 +46,8 @@ interface TopbarProps {
 
 export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: TopbarProps) {
   const { resolvedTheme, toggleTheme } = useTheme();
+  const { lang, setLang, t } = useLanguage();
+  const { org, campus, setCampus } = useOrganisation();
   const { setOpen } = useCommandPalette();
   const [hasMounted, setHasMounted] = React.useState(false);
 
@@ -69,8 +80,8 @@ export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: Top
         className="group flex h-10 flex-1 items-center gap-2.5 rounded-full border bg-secondary/40 px-3.5 text-sm text-muted-foreground transition-colors hover:border-foreground/20 hover:bg-secondary md:max-w-md"
       >
         <Search className="size-4" />
-        <span className="hidden sm:inline">Search students, classes, fees…</span>
-        <span className="sm:hidden">Search…</span>
+        <span className="hidden sm:inline">{t("Search students, classes, fees…", "Students, classes, fees — search karein…")}</span>
+        <span className="sm:hidden">{t("Search…", "Search…")}</span>
         <kbd className="ml-auto hidden h-5 select-none items-center gap-0.5 rounded border bg-background px-1.5 text-[10px] font-medium text-muted-foreground sm:inline-flex">
           {hasMounted && navigator.platform.includes("Mac") ? "⌘" : "Ctrl"} K
         </kbd>
@@ -79,6 +90,9 @@ export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: Top
       <div className="ml-auto flex items-center gap-1">
         {/* Feedback */}
         <FeedbackButton className="hidden md:inline-flex" />
+
+        {/* Language switcher (component-level i18n: en / hi / pa) */}
+        <LanguageSwitcher variant="compact" />
 
         {/* Theme toggle */}
         <Button
@@ -110,14 +124,26 @@ export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: Top
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-80" align="end">
             <DropdownMenuLabel className="flex items-center justify-between">
-              <span>Notifications</span>
-              <Badge variant="warning" className="rounded-full">3 new</Badge>
+              <span>{t("Notifications", "Notifications")}</span>
+              <Badge variant="warning" className="rounded-full">{t("3 new", "3 new")}</Badge>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             {[
-              { t: "Fees pending", b: "12 students ki Jan fees due hai", time: "2h" },
-              { t: "Attendance dip", b: "Class 10-A — present 87% (kal 95%)", time: "5h" },
-              { t: "PTM tomorrow", b: "Reminder bheja 142 parents ko", time: "1d" },
+              {
+                t: t("Fees pending", "Fees pending"),
+                b: t("12 students have January fees due", "12 students ki Jan fees due hai"),
+                time: "2h",
+              },
+              {
+                t: t("Attendance dip", "Attendance dip"),
+                b: t("Class 10-A — 87% present today (95% yesterday)", "Class 10-A — present 87% (kal 95%)"),
+                time: "5h",
+              },
+              {
+                t: t("PTM tomorrow", "PTM tomorrow"),
+                b: t("Reminder sent to 142 parents", "Reminder bheja 142 parents ko"),
+                time: "1d",
+              },
             ].map((n, i) => (
               <DropdownMenuItem key={i} className="flex flex-col items-start gap-0.5 py-3">
                 <div className="flex w-full items-center justify-between">
@@ -155,12 +181,67 @@ export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: Top
               <div className="truncate text-xs text-muted-foreground">{user.email}</div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem><UserRound className="size-4" /> Profile</DropdownMenuItem>
-            <DropdownMenuItem><Settings className="size-4" /> Settings</DropdownMenuItem>
-            <DropdownMenuItem><Languages className="size-4" /> Language · हिं/EN</DropdownMenuItem>
+            <DropdownMenuItem><UserRound className="size-4" /> {t("Profile", "Profile")}</DropdownMenuItem>
+            <DropdownMenuItem><Settings className="size-4" /> {t("Settings", "Settings")}</DropdownMenuItem>
+
+            {org.campuses.length > 1 && (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <MapPin className="size-4" />
+                  <span>{t("Campus", "Campus")}</span>
+                  <span className="ml-auto pl-3 text-xs text-muted-foreground">{campus.name}</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="w-56">
+                  <DropdownMenuRadioGroup value={campus.id} onValueChange={(v) => setCampus(v)}>
+                    {org.campuses.map((c) => (
+                      <DropdownMenuRadioItem key={c.id} value={c.id}>
+                        <div className="flex flex-col">
+                          <span className="text-sm">{c.name}</span>
+                          <span className="text-[11px] text-muted-foreground">
+                            {c.city}{c.isPrimary ? " · Primary" : ""}
+                          </span>
+                        </div>
+                      </DropdownMenuRadioItem>
+                    ))}
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
+
+            {org.isDemo && (
+              <DropdownMenuItem className="text-violet-600 focus:text-violet-600">
+                <Sparkles className="size-4" /> {t("Demo organisation", "Demo organisation")}
+              </DropdownMenuItem>
+            )}
+
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <Languages className="size-4" />
+                <span>{t("Language", "Language")}</span>
+                <span className="ml-auto pl-3 text-xs text-muted-foreground">
+                  {LANG_LABEL[lang].native}
+                </span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-56">
+                <DropdownMenuRadioGroup value={lang} onValueChange={(v) => setLang(v as Lang)}>
+                  <DropdownMenuRadioItem value="en">
+                    <div className="flex flex-col">
+                      <span className="text-sm">English</span>
+                      <span className="text-[11px] text-muted-foreground">Default</span>
+                    </div>
+                  </DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="hi-en">
+                    <div className="flex flex-col">
+                      <span className="text-sm">Hinglish</span>
+                      <span className="text-[11px] text-muted-foreground">Hindi + English mix</span>
+                    </div>
+                  </DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-rose-600 focus:text-rose-600">
-              <LogOut className="size-4" /> Sign out
+              <LogOut className="size-4" /> {t("Sign out", "Sign out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

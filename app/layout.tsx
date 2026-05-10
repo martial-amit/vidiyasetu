@@ -3,12 +3,15 @@ import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { CustomCursor } from "@/components/shared/custom-cursor";
 import { PageTransition } from "@/components/animations";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { QueryProvider } from "@/components/providers/query-provider";
+import { LanguageProvider } from "@/components/providers/language-provider";
+import { LocaleProvider } from "@/lib/i18n/locale-context";
 import { HelpFab } from "@/components/shared/help-fab";
+import { getServerLang } from "@/lib/i18n-server";
+import { translate } from "@/lib/i18n";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -22,64 +25,80 @@ const devanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Saarthi — School chalana ab simple hai",
-    template: "%s · Saarthi",
-  },
-  description:
-    "Attendance, fees, homework, results — sab ek jagah, bilkul WhatsApp jitna easy. India's most loved school management software for tier-2/3 schools.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  ),
-  applicationName: "Saarthi",
-  authors: [{ name: "Saarthi Technologies" }],
-  keywords: [
-    "school management software India",
-    "ERP for schools",
-    "attendance app",
-    "fees collection",
-    "WhatsApp school",
-    "CBSE school software",
-    "ICSE",
-    "tier 2 school SaaS",
-  ],
-  openGraph: {
-    title: "Saarthi — School chalana ab simple hai",
-    description:
-      "WhatsApp-easy school management software trusted by 200+ Indian schools.",
-    type: "website",
-    url: "/",
-    siteName: "Saarthi",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Saarthi" }],
-    locale: "en_IN",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Saarthi — School chalana ab simple hai",
-    description: "WhatsApp-easy school management for Indian schools.",
-    images: ["/opengraph-image"],
-  },
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getServerLang();
+  const title = translate(
+    lang,
+    "Vidya Setu — School management made simple",
+    "Vidya Setu — School chalana ab simple hai"
+  );
+  const description = translate(
+    lang,
+    "Attendance, fees, homework, results — all in one place, as easy as WhatsApp. India's most loved school management software for tier-2/3 schools.",
+    "Attendance, fees, homework, results — sab ek jagah, bilkul WhatsApp jitna easy. India's most loved school management software for tier-2/3 schools."
+  );
+  const ogDescription = translate(
+    lang,
+    "WhatsApp-easy school management software trusted by 200+ Indian schools.",
+    "WhatsApp-easy school management software trusted by 200+ Indian schools."
+  );
 
-export default function RootLayout({
+  return {
+    title: { default: title, template: "%s · Vidya Setu" },
+    description,
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    applicationName: "Vidya Setu",
+    authors: [{ name: "Vidya Setu Technologies" }],
+    keywords: [
+      "school management software India",
+      "ERP for schools",
+      "attendance app",
+      "fees collection",
+      "WhatsApp school",
+      "CBSE school software",
+      "ICSE",
+      "tier 2 school SaaS",
+    ],
+    openGraph: {
+      title,
+      description: ogDescription,
+      type: "website",
+      url: "/",
+      siteName: "Vidya Setu",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Vidya Setu" }],
+      locale: "en_IN",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: "WhatsApp-easy school management for Indian schools.",
+      images: ["/opengraph-image"],
+    },
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const lang = await getServerLang();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang === "hi-en" ? "hi-Latn-IN" : "en-IN"} suppressHydrationWarning>
       <body className={`${inter.variable} ${devanagari.variable} font-sans`}>
         <AuthProvider>
           <ThemeProvider>
-            <QueryProvider>
-              <TooltipProvider delayDuration={120}>
-                <CustomCursor />
-                <PageTransition>{children}</PageTransition>
-                <HelpFab />
-                <Toaster />
-              </TooltipProvider>
-            </QueryProvider>
+            <LanguageProvider initial={lang}>
+              <LocaleProvider>
+                <QueryProvider>
+                  <TooltipProvider delayDuration={120}>
+                    <PageTransition>{children}</PageTransition>
+                    <HelpFab />
+                    <Toaster />
+                  </TooltipProvider>
+                </QueryProvider>
+              </LocaleProvider>
+            </LanguageProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>
