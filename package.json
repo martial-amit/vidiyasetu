@@ -1,5 +1,5 @@
 {
-  "name": "saarthi",
+  "name": "vidiyasetu",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,7 +11,16 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
-    "seed:demo": "tsx prisma/seed-demo.ts"
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "load:attendance": "k6 run tests/load/attendance-rush.js",
+    "load:fees": "k6 run tests/load/fees-deadline.js",
+    "load:bulk-import": "k6 run tests/load/bulk-import.js",
+    "demo:reset": "tsx scripts/demo-reset.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -73,6 +82,9 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.21.0",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8",
+    "@vitest/coverage-v8": "^2.1.8",
+    "@playwright/test": "^1.49.1"
   }
 }
