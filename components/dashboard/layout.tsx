@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { isDemoUser } from "@/lib/demo";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { BottomNav } from "./bottom-nav";
 import { CommandPaletteProvider } from "./command-palette";
+import { DemoBanner } from "@/components/admin/demo-banner";
 import type { NavRole } from "./nav-config";
 
 interface DashboardLayoutProps {
@@ -26,30 +28,35 @@ export async function DashboardLayout({ role, children }: DashboardLayoutProps) 
     primaryColor: "#2563EB",
   };
 
+  const showDemoBanner = isDemoUser(user);
+
   return (
     <CommandPaletteProvider role={role}>
-      <div className="flex min-h-dvh bg-background">
-        <Sidebar
-          role={role}
-          schoolName={school.name}
-          schoolLogo={school.logo}
-          primaryColor={school.primaryColor}
-        />
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Topbar
-            user={user}
+      <div className="flex min-h-dvh flex-col bg-background">
+        <DemoBanner show={showDemoBanner} />
+        <div className="flex flex-1">
+          <Sidebar
             role={role}
             schoolName={school.name}
             schoolLogo={school.logo}
             primaryColor={school.primaryColor}
           />
-          <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10 md:pt-8 lg:px-10">
-            {children}
-          </main>
-        </div>
 
-        <BottomNav role={role} />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Topbar
+              user={user}
+              role={role}
+              schoolName={school.name}
+              schoolLogo={school.logo}
+              primaryColor={school.primaryColor}
+            />
+            <main className="flex-1 px-4 pb-24 pt-6 sm:px-6 md:pb-10 md:pt-8 lg:px-10">
+              {children}
+            </main>
+          </div>
+
+          <BottomNav role={role} />
+        </div>
       </div>
     </CommandPaletteProvider>
   );
