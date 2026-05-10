@@ -24,7 +24,7 @@ import {
   Cake,
   type LucideIcon,
 } from "lucide-react";
-import { isFeatureEnabled, type Phase2Feature } from "@/lib/feature-flags";
+import { isFeatureEnabled, type Feature } from "@/lib/feature-flags";
 
 export type NavRole = "admin" | "teacher" | "parent";
 
@@ -37,7 +37,7 @@ export interface NavItem {
   /** Show in mobile bottom nav (max 5 items) */
   bottom?: boolean;
   /** Hide unless feature flag is enabled */
-  flag?: Phase2Feature;
+  flag?: Feature;
   /** "New" pip on freshly-released features */
   isNew?: boolean;
 }

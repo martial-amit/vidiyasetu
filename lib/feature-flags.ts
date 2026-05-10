@@ -1,16 +1,20 @@
 /**
- * Saarthi Phase 2 feature flags. Each flag can be set via env var
+ * Saarthi feature flags + plan tiers. Each flag can be set via env var
  * (NEXT_PUBLIC_FEATURE_*) and defaults sensibly when unset.
  *
- * Process:
- *   1. Add new flag here with a sensible default.
- *   2. Gate the route at the page level: `if (!isFeatureEnabled("foo")) notFound()`.
- *   3. Filter nav-config items by `flag` field so disabled features don't
- *      appear in the sidebar / command palette.
- *   4. Roll out: flip the env var to `true` for early-access schools.
+ * Plan tiers:
+ *   - free:        core MVP only (students, fees, attendance, homework, exams)
+ *   - pro:         + Phase 2 (timetable, transport, ID cards, admissions, events,
+ *                  library, staff, principal dashboard, auto-wishes)
+ *   - enterprise:  + Phase 3 (WhatsApp bot, AI teacher assistant, predictive
+ *                  insights, wellbeing, plus future multi-campus / integrations)
  *
- * For per-school overrides (e.g. Hostel only for boarding schools),
- * extend `isFeatureEnabled` to read from school metadata when DB is wired.
+ * Process for adding a flag:
+ *   1. Add to Phase2Feature or Phase3Feature.
+ *   2. Add a default + env key + label below.
+ *   3. Add to PLAN_FEATURES so plan-tier gating knows where it lives.
+ *   4. Gate the route at the page level: `if (!isFeatureEnabled("foo")) notFound()`.
+ *   5. Filter nav-config items by `flag` field.
  */
 
 export type Phase2Feature =
@@ -26,27 +30,37 @@ export type Phase2Feature =
   | "principalDashboard"
   | "autoWishes";
 
-const DEFAULTS: Record<Phase2Feature, boolean> = {
+export type Phase3Feature =
+  | "whatsappBot"
+  | "aiTeacherAssistant"
+  | "predictiveInsights"
+  | "wellbeing";
+
+export type Feature = Phase2Feature | Phase3Feature;
+
+export type PlanTier = "free" | "pro" | "enterprise";
+
+const DEFAULTS: Record<Feature, boolean> = {
+  // Phase 2
   timetable: true,
   transport: true,
   idCards: true,
   onlineAdmissions: true,
   events: true,
   library: true,
-  hostel: false, // off by default — only for boarding schools
+  hostel: false,
   staff: true,
-  ptChat: false, // off — needs WebSockets in prod
+  ptChat: false,
   principalDashboard: true,
   autoWishes: true,
+  // Phase 3
+  whatsappBot: true,
+  aiTeacherAssistant: true,
+  predictiveInsights: true,
+  wellbeing: true,
 };
 
-function envFlag(key: string, fallback: boolean): boolean {
-  const v = process.env[key];
-  if (v == null || v === "") return fallback;
-  return v === "1" || v.toLowerCase() === "true";
-}
-
-const ENV_KEYS: Record<Phase2Feature, string> = {
+const ENV_KEYS: Record<Feature, string> = {
   timetable: "NEXT_PUBLIC_FEATURE_TIMETABLE",
   transport: "NEXT_PUBLIC_FEATURE_TRANSPORT",
   idCards: "NEXT_PUBLIC_FEATURE_ID_CARDS",
@@ -58,13 +72,13 @@ const ENV_KEYS: Record<Phase2Feature, string> = {
   ptChat: "NEXT_PUBLIC_FEATURE_PT_CHAT",
   principalDashboard: "NEXT_PUBLIC_FEATURE_PRINCIPAL_DASHBOARD",
   autoWishes: "NEXT_PUBLIC_FEATURE_AUTO_WISHES",
+  whatsappBot: "NEXT_PUBLIC_FEATURE_WHATSAPP_BOT",
+  aiTeacherAssistant: "NEXT_PUBLIC_FEATURE_AI_TEACHER",
+  predictiveInsights: "NEXT_PUBLIC_FEATURE_INSIGHTS",
+  wellbeing: "NEXT_PUBLIC_FEATURE_WELLBEING",
 };
 
-export function isFeatureEnabled(flag: Phase2Feature): boolean {
-  return envFlag(ENV_KEYS[flag], DEFAULTS[flag]);
-}
-
-export const featureLabels: Record<Phase2Feature, string> = {
+export const featureLabels: Record<Feature, string> = {
   timetable: "Timetable",
   transport: "Transport",
   idCards: "ID Cards",
@@ -76,4 +90,58 @@ export const featureLabels: Record<Phase2Feature, string> = {
   ptChat: "Parent-Teacher Chat",
   principalDashboard: "Principal Dashboard 2.0",
   autoWishes: "Birthday & Festival Wishes",
+  whatsappBot: "WhatsApp Bot",
+  aiTeacherAssistant: "AI Teacher Assistant",
+  predictiveInsights: "Predictive Insights",
+  wellbeing: "Student Wellbeing",
 };
+
+export const PLAN_FEATURES: Record<PlanTier, Feature[]> = {
+  free: [],
+  pro: [
+    "timetable",
+    "transport",
+    "idCards",
+    "onlineAdmissions",
+    "events",
+    "library",
+    "hostel",
+    "staff",
+    "ptChat",
+    "principalDashboard",
+    "autoWishes",
+  ],
+  enterprise: [
+    "timetable",
+    "transport",
+    "idCards",
+    "onlineAdmissions",
+    "events",
+    "library",
+    "hostel",
+    "staff",
+    "ptChat",
+    "principalDashboard",
+    "autoWishes",
+    "whatsappBot",
+    "aiTeacherAssistant",
+    "predictiveInsights",
+    "wellbeing",
+  ],
+};
+
+export function planForFeature(feature: Feature): PlanTier {
+  if (PLAN_FEATURES.enterprise.includes(feature) && !PLAN_FEATURES.pro.includes(feature)) return "enterprise";
+  if (PLAN_FEATURES.pro.includes(feature)) return "pro";
+  return "free";
+}
+
+function envFlag(key: string, fallback: boolean): boolean {
+  const v = process.env[key];
+  if (v == null || v === "") return fallback;
+  return v === "1" || v.toLowerCase() === "true";
+}
+
+export function isFeatureEnabled(flag: Feature): boolean {
+  return envFlag(ENV_KEYS[flag], DEFAULTS[flag]);
+}
