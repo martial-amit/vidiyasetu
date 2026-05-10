@@ -23,6 +23,7 @@ import {
   Crown,
   Cake,
   MessageCircle,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Feature } from "@/lib/feature-flags";
@@ -105,6 +106,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/teacher/homework", label: "Homework", icon: BookOpen, bottom: true },
         { href: "/dashboard/teacher/marks", label: "Marks Entry", icon: Pencil },
         { href: "/dashboard/teacher/timetable", label: "My Timetable", icon: CalendarRange, flag: "timetable", isNew: true },
+        { href: "/dashboard/teacher/ai", label: "AI Assistant", icon: Wand2, flag: "aiTeacherAssistant", isNew: true },
         { href: "/dashboard/teacher/notices", label: "Notices", icon: Megaphone, bottom: true },
       ],
     },
