@@ -167,6 +167,14 @@ function SidebarItem({ item, collapsed }: { item: NavItem; collapsed: boolean })
           {item.badge}
         </Badge>
       )}
+      {!collapsed && item.isNew && item.badge == null && (
+        <span className="rounded-full bg-violet-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+          New
+        </span>
+      )}
+      {collapsed && item.isNew && (
+        <span aria-hidden className="absolute right-1 top-1 size-1.5 rounded-full bg-violet-500" />
+      )}
     </Link>
   );
 

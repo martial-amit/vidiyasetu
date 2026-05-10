@@ -12,8 +12,16 @@ import {
   Settings,
   Home,
   Pencil,
+  CalendarRange,
+  Bus,
+  Library,
+  Bed,
+  IdCard,
+  CalendarDays,
+  Briefcase,
   type LucideIcon,
 } from "lucide-react";
+import { isFeatureEnabled, type Phase2Feature } from "@/lib/feature-flags";
 
 export type NavRole = "admin" | "teacher" | "parent";
 
@@ -25,6 +33,10 @@ export interface NavItem {
   badge?: number | string;
   /** Show in mobile bottom nav (max 5 items) */
   bottom?: boolean;
+  /** Hide unless feature flag is enabled */
+  flag?: Phase2Feature;
+  /** "New" pip on freshly-released features */
+  isNew?: boolean;
 }
 
 export interface NavGroup {
@@ -32,7 +44,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
+const RAW_NAV: Record<NavRole, NavGroup[]> = {
   admin: [
     {
       items: [
@@ -50,6 +62,18 @@ export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/admin/homework", label: "Homework", icon: BookOpen },
         { href: "/dashboard/admin/exams", label: "Exams & Results", icon: Award },
         { href: "/dashboard/admin/notices", label: "Notices", icon: Megaphone, badge: 2 },
+        { href: "/dashboard/admin/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
+      ],
+    },
+    {
+      label: "Operations",
+      items: [
+        { href: "/dashboard/admin/timetable", label: "Timetable", icon: CalendarRange, flag: "timetable", isNew: true },
+        { href: "/dashboard/admin/transport", label: "Transport", icon: Bus, flag: "transport", isNew: true },
+        { href: "/dashboard/admin/library", label: "Library", icon: Library, flag: "library", isNew: true },
+        { href: "/dashboard/admin/hostel", label: "Hostel", icon: Bed, flag: "hostel" },
+        { href: "/dashboard/admin/staff", label: "Staff & Payroll", icon: Briefcase, flag: "staff", isNew: true },
+        { href: "/dashboard/admin/id-cards", label: "ID Cards", icon: IdCard, flag: "idCards", isNew: true },
       ],
     },
     {
@@ -72,6 +96,7 @@ export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
       items: [
         { href: "/dashboard/teacher/homework", label: "Homework", icon: BookOpen, bottom: true },
         { href: "/dashboard/teacher/marks", label: "Marks Entry", icon: Pencil },
+        { href: "/dashboard/teacher/timetable", label: "My Timetable", icon: CalendarRange, flag: "timetable", isNew: true },
         { href: "/dashboard/teacher/notices", label: "Notices", icon: Megaphone, bottom: true },
       ],
     },
@@ -89,9 +114,28 @@ export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/parent/homework", label: "Homework", icon: BookOpen, bottom: true },
         { href: "/dashboard/parent/results", label: "Results", icon: Award },
         { href: "/dashboard/parent/notices", label: "Notices", icon: Megaphone, bottom: true, badge: 3 },
+        { href: "/dashboard/parent/timetable", label: "Timetable", icon: CalendarRange, flag: "timetable", isNew: true },
+        { href: "/dashboard/parent/transport", label: "Transport", icon: Bus, flag: "transport", isNew: true },
+        { href: "/dashboard/parent/library", label: "Library", icon: Library, flag: "library", isNew: true },
+        { href: "/dashboard/parent/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
       ],
     },
   ],
+};
+
+function filterByFlags(groups: NavGroup[]): NavGroup[] {
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((i) => !i.flag || isFeatureEnabled(i.flag)),
+    }))
+    .filter((g) => g.items.length > 0);
+}
+
+export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
+  admin: filterByFlags(RAW_NAV.admin),
+  teacher: filterByFlags(RAW_NAV.teacher),
+  parent: filterByFlags(RAW_NAV.parent),
 };
 
 export function getBottomNavItems(role: NavRole): NavItem[] {
