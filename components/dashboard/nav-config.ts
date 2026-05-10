@@ -25,6 +25,7 @@ import {
   MessageCircle,
   Wand2,
   Brain,
+  Heart,
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Feature } from "@/lib/feature-flags";
@@ -90,6 +91,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
       items: [
         { href: "/dashboard/admin/reports", label: "Reports", icon: BarChart3 },
         { href: "/dashboard/admin/insights", label: "Predictive Insights", icon: Brain, flag: "predictiveInsights", isNew: true },
+        { href: "/dashboard/admin/wellbeing", label: "Wellbeing", icon: Heart, flag: "wellbeing", isNew: true },
         { href: "/dashboard/admin/wishes", label: "Auto-wishes", icon: Cake, flag: "autoWishes", isNew: true },
         { href: "/dashboard/admin/settings", label: "Settings", icon: Settings, bottom: true },
       ],
@@ -130,6 +132,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/parent/transport", label: "Transport", icon: Bus, flag: "transport", isNew: true },
         { href: "/dashboard/parent/library", label: "Library", icon: Library, flag: "library", isNew: true },
         { href: "/dashboard/parent/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
+        { href: "/dashboard/parent/wellbeing", label: "Wellbeing", icon: Heart, flag: "wellbeing", isNew: true },
       ],
     },
   ],
