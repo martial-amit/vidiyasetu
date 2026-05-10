@@ -25,6 +25,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { useOrganisation } from "@/components/providers/organisation-provider";
 import { LANG_LABEL, type Lang } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { LiteModeToggle } from "@/components/shared/lite-mode-toggle";
 import { MobileSidebarContent } from "./sidebar";
 import { useCommandPalette } from "./command-palette";
 import { FeedbackButton } from "@/components/admin/feedback-button";
@@ -93,6 +94,9 @@ export function Topbar({ user, role, schoolName, schoolLogo, primaryColor }: Top
 
         {/* Language switcher (component-level i18n: en / hi / pa) */}
         <LanguageSwitcher variant="compact" />
+
+        {/* Lite mode toggle — auto + manual override */}
+        <LiteModeToggle />
 
         {/* Theme toggle */}
         <Button

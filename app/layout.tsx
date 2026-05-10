@@ -10,6 +10,8 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { LocaleProvider } from "@/lib/i18n/locale-context";
 import { HelpFab } from "@/components/shared/help-fab";
+import { OfflineBanner } from "@/components/shared/offline-banner";
+import { ServiceWorkerRegistrar } from "@/components/shared/sw-registrar";
 import { getServerLang } from "@/lib/i18n-server";
 import { translate } from "@/lib/i18n";
 
@@ -29,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const lang = await getServerLang();
   const title = translate(
     lang,
-    "Vidya Setu — School management made simple",
-    "Vidya Setu — School chalana ab simple hai"
+    "Vidiya Setu — School management made simple",
+    "Vidiya Setu — School chalana ab simple hai"
   );
   const description = translate(
     lang,
@@ -44,11 +46,11 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 
   return {
-    title: { default: title, template: "%s · Vidya Setu" },
+    title: { default: title, template: "%s · Vidiya Setu" },
     description,
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
-    applicationName: "Vidya Setu",
-    authors: [{ name: "Vidya Setu Technologies" }],
+    applicationName: "Vidiya Setu",
+    authors: [{ name: "Vidiya Setu Technologies" }],
     keywords: [
       "school management software India",
       "ERP for schools",
@@ -64,8 +66,8 @@ export async function generateMetadata(): Promise<Metadata> {
       description: ogDescription,
       type: "website",
       url: "/",
-      siteName: "Vidya Setu",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Vidya Setu" }],
+      siteName: "Vidiya Setu",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Vidiya Setu" }],
       locale: "en_IN",
     },
     twitter: {
@@ -92,9 +94,11 @@ export default async function RootLayout({
               <LocaleProvider>
                 <QueryProvider>
                   <TooltipProvider delayDuration={120}>
+                    <OfflineBanner />
                     <PageTransition>{children}</PageTransition>
                     <HelpFab />
                     <Toaster />
+                    <ServiceWorkerRegistrar />
                   </TooltipProvider>
                 </QueryProvider>
               </LocaleProvider>
