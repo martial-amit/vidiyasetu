@@ -19,10 +19,10 @@ import { QuickActions, type QuickAction } from "@/components/dashboard/quick-act
 import { FadeIn } from "@/components/animations";
 
 const QUICK: QuickAction[] = [
-  { href: "/teacher/attendance", icon: CalendarCheck, label: "Mark today's attendance", caption: "Class 10-A · 32 sec", tone: "success" },
-  { href: "/teacher/homework?new=1", icon: BookOpen, label: "Assign homework", caption: "Photo + class select", tone: "primary" },
-  { href: "/teacher/marks", icon: Pencil, label: "Enter marks", caption: "Mid-term · 5 subjects", tone: "violet" },
-  { href: "/teacher/notices", icon: Megaphone, label: "Send notice", caption: "Parents ko broadcast", tone: "amber" },
+  { href: "/dashboard/teacher/attendance", icon: CalendarCheck, label: "Mark today's attendance", caption: "Class 10-A · 32 sec", tone: "success" },
+  { href: "/dashboard/teacher/homework", icon: BookOpen, label: "Assign homework", caption: "Photo + class select", tone: "primary" },
+  { href: "/dashboard/teacher/marks", icon: Pencil, label: "Enter marks", caption: "Mid-term · 5 subjects", tone: "violet" },
+  { href: "/dashboard/admin/notices", icon: Megaphone, label: "Send notice", caption: "Parents ko broadcast", tone: "amber" },
 ];
 
 const ACTIVITY: ActivityRow[] = [
@@ -43,7 +43,7 @@ export default async function TeacherDashboardPage() {
         subtitle="Aapki classes, pending homework, aur quick actions — sab yahan."
         right={
           <Button asChild size="sm" variant="glow">
-            <Link href="/teacher/attendance">
+            <Link href="/dashboard/teacher/attendance">
               <CalendarCheck className="size-3.5" /> Quick attendance
             </Link>
           </Button>

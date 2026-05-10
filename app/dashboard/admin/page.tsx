@@ -15,6 +15,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatINR } from "@/lib/utils";
 import { todaysCollection, pendingTotals } from "@/lib/fees-store";
 import { TodaysCollectionWidget } from "@/components/fees/todays-collection-widget";
+import { ProductTour } from "@/components/onboarding/product-tour";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -156,7 +157,7 @@ export default async function AdminDashboardPage() {
                 title="Class 10-A attendance dip"
                 caption="87% (vs 95% kal)"
                 badge={<Badge variant="soft">Review</Badge>}
-                href="/dashboard/attendance"
+                href="/dashboard/admin/attendance"
               />
             </StaggerItem>
             <StaggerItem>
@@ -164,12 +165,14 @@ export default async function AdminDashboardPage() {
                 title="PTM scheduled tomorrow"
                 caption="142 parents notified"
                 badge={<Badge variant="success">On track</Badge>}
-                href="/dashboard/notices"
+                href="/dashboard/admin/notices"
               />
             </StaggerItem>
           </StaggerChildren>
         </div>
       </section>
+
+      <ProductTour />
     </div>
   );
 }

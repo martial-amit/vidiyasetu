@@ -20,10 +20,10 @@ import { QuickActions, type QuickAction } from "@/components/dashboard/quick-act
 import { FadeIn } from "@/components/animations";
 
 const QUICK: QuickAction[] = [
-  { href: "/parent/fees", icon: CreditCard, label: "Pay fees", caption: "₹4,500 due 20 Jan", tone: "amber" },
-  { href: "/parent/attendance", icon: CalendarCheck, label: "Attendance", caption: "Roz ki haazri", tone: "success" },
-  { href: "/parent/homework", icon: BookOpen, label: "Today's homework", caption: "3 assigned", tone: "primary" },
-  { href: "/parent/results", icon: Award, label: "Latest results", caption: "Mid-term · 87%", tone: "violet" },
+  { href: "/dashboard/parent/fees", icon: CreditCard, label: "Pay fees", caption: "₹4,500 due 20 Jan", tone: "amber" },
+  { href: "/dashboard/parent/attendance", icon: CalendarCheck, label: "Attendance", caption: "Roz ki haazri", tone: "success" },
+  { href: "/dashboard/parent/homework", icon: BookOpen, label: "Today's homework", caption: "3 assigned", tone: "primary" },
+  { href: "/dashboard/parent/results", icon: Award, label: "Latest results", caption: "Mid-term · 87%", tone: "violet" },
 ];
 
 const ACTIVITY: ActivityRow[] = [
@@ -44,7 +44,7 @@ export default async function ParentDashboardPage() {
         subtitle="Attendance, fees, homework, results — sab yahan, simple aur saaf."
         right={
           <Button asChild size="sm" variant="glow">
-            <Link href="/parent/fees">
+            <Link href="/dashboard/parent/fees">
               <CreditCard className="size-3.5" /> Pay ₹4,500
             </Link>
           </Button>
@@ -73,7 +73,7 @@ export default async function ParentDashboardPage() {
               </div>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link href="/parent/results">View profile</Link>
+              <Link href="/dashboard/parent/results">View profile</Link>
             </Button>
           </div>
         </div>
