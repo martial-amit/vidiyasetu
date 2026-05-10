@@ -7,6 +7,7 @@ import {
   deleteStudent as deleteStudentMock,
   restoreStudent,
   setStudentStatus,
+  StudentValidationError,
   updateStudent as updateStudentMock,
 } from "@/lib/mock-store";
 import type { StudentDTO, StudentInput } from "@/lib/domain";
@@ -20,35 +21,49 @@ import { features } from "@/lib/config";
  * once Postgres is configured.
  */
 
-function tinyDelay() {
-  // mimic real network latency so optimistic updates / loading states are visible
-  return new Promise<void>((r) => setTimeout(r, 350 + Math.random() * 250));
-}
+export type CreateStudentResult =
+  | { ok: true; student: StudentDTO }
+  | { ok: false; code: StudentValidationError["code"]; message: string };
 
-export async function createStudent(input: StudentInput): Promise<StudentDTO> {
-  await tinyDelay();
+export async function createStudent(input: StudentInput): Promise<CreateStudentResult> {
   if (!features.database) {
-    const created = createStudentMock(input);
-    revalidatePath("/dashboard/admin/students");
-    revalidatePath("/dashboard/admin/classes");
-    return created;
+    try {
+      const created = createStudentMock(input);
+      revalidatePath("/dashboard/admin/students");
+      revalidatePath("/dashboard/admin/classes");
+      return { ok: true, student: created };
+    } catch (err) {
+      if (err instanceof StudentValidationError) {
+        return { ok: false, code: err.code, message: err.message };
+      }
+      throw err;
+    }
   }
   // TODO(prod): withTenant + db.student.create
   throw new Error("DB path not implemented yet");
 }
 
-export async function bulkCreateStudents(rows: StudentInput[]): Promise<{ count: number }> {
-  await tinyDelay();
+export interface BulkCreateActionResult {
+  count: number;
+  failed: { rowIndex: number; admissionNo: string; reason: string }[];
+}
+
+export async function bulkCreateStudents(rows: StudentInput[]): Promise<BulkCreateActionResult> {
   if (!features.database) {
+    if (rows.length > 2000) {
+      throw new Error("Bulk import is capped at 2,000 rows per upload. Split your sheet and try again.");
+    }
     const r = bulkCreate(rows);
     revalidatePath("/dashboard/admin/students");
-    return { count: r.created.length };
+    return {
+      count: r.created.length,
+      failed: r.failed.map((f) => ({ rowIndex: f.rowIndex, admissionNo: f.admissionNo, reason: f.reason })),
+    };
   }
   throw new Error("DB path not implemented yet");
 }
 
 export async function updateStudent(id: string, patch: Partial<StudentInput>): Promise<StudentDTO | null> {
-  await tinyDelay();
   if (!features.database) {
     const updated = updateStudentMock(id, patch);
     revalidatePath("/dashboard/admin/students");
@@ -59,7 +74,6 @@ export async function updateStudent(id: string, patch: Partial<StudentInput>): P
 }
 
 export async function toggleStudentStatus(id: string, status: "active" | "inactive"): Promise<StudentDTO | null> {
-  await tinyDelay();
   if (!features.database) {
     const updated = setStudentStatus(id, status);
     revalidatePath("/dashboard/admin/students");
@@ -70,7 +84,6 @@ export async function toggleStudentStatus(id: string, status: "active" | "inacti
 }
 
 export async function deleteStudent(id: string): Promise<{ ok: boolean }> {
-  await tinyDelay();
   if (!features.database) {
     const ok = deleteStudentMock(id);
     revalidatePath("/dashboard/admin/students");
@@ -81,7 +94,6 @@ export async function deleteStudent(id: string): Promise<{ ok: boolean }> {
 
 /** Used by toast "Undo" — re-inserts a previously deleted student. */
 export async function restoreStudentAction(student: StudentDTO): Promise<{ ok: boolean }> {
-  await tinyDelay();
   if (!features.database) {
     restoreStudent(student);
     revalidatePath("/dashboard/admin/students");

@@ -88,6 +88,24 @@ export function BulkImportModal({ open, onOpenChange, classes }: Props) {
       const ws = wb.Sheets[wb.SheetNames[0]!]!;
       type SheetRow = Record<string, string | number | undefined>;
       const json = XLSX.utils.sheet_to_json<SheetRow>(ws, { defval: "" });
+
+      if (json.length === 0) {
+        toast.error("Sheet khaali hai", {
+          description: "Pehli row me column headers aur uske baad student rows hone chahiye.",
+        });
+        return;
+      }
+      if (json.length > 2000) {
+        toast.error("Sheet bahut badi hai", {
+          description: `${json.length} rows mile — ek baar me sirf 2,000 rows import kar sakte hain. Sheet ko split karein.`,
+        });
+        return;
+      }
+
+      // Pre-pass: remember admission numbers we've already seen so the second
+      // occurrence can flag itself as a within-sheet duplicate (Excel's
+      // cmd-D mistake is the most common cause).
+      const adminSeen = new Set<string>();
       const parsed: ParsedRow[] = json.map((r, i) => {
         const get = (k: string) => String(r[k] ?? r[k.toLowerCase()] ?? r[k.toUpperCase()] ?? "").trim();
         const className = get("class") || get("Class");
@@ -100,19 +118,26 @@ export function BulkImportModal({ open, onOpenChange, classes }: Props) {
         const errors: string[] = [];
         const firstName = get("First Name") || get("FirstName") || get("first_name");
         const lastName = get("Last Name") || get("LastName") || get("last_name");
-        const fatherPhone = get("Father Phone") || get("father_phone") || get("FatherPhone");
-        const motherPhone = get("Mother Phone") || get("mother_phone") || get("MotherPhone");
+        // Excel often types phone-shaped cells as numbers, dropping leading
+        // zeros and stripping spaces. Pull non-digits out so the schema
+        // sees what the user meant — "98765 43210" → "9876543210".
+        const fatherPhone = (get("Father Phone") || get("father_phone") || get("FatherPhone")).replace(/\D/g, "");
+        const motherPhone = (get("Mother Phone") || get("mother_phone") || get("MotherPhone")).replace(/\D/g, "");
         const fatherName = get("Father Name") || get("FatherName") || get("father_name");
         const motherName = get("Mother Name") || get("MotherName") || get("mother_name");
-        const admissionNo = get("Admission No") || get("admission_no") || get("AdmissionNo");
+        const rawAdm = get("Admission No") || get("admission_no") || get("AdmissionNo");
+        const admissionNo = rawAdm.toUpperCase().replace(/\s+/g, "");
         const rollNo = get("Roll No") || get("roll_no") || get("RollNo");
 
         if (!firstName) errors.push("First name missing");
-        if (!cls) errors.push(`Class \"${className}\" doesn't match any existing class`);
+        if (!cls) errors.push(`Class "${className}" doesn't match any existing class`);
         if (!fatherName && !motherName) errors.push("Kam se kam ek parent name chahiye");
-        if (fatherPhone && !phoneSchema.safeParse(fatherPhone).success) errors.push("Father phone galat (10-digit)");
-        if (motherPhone && !phoneSchema.safeParse(motherPhone).success) errors.push("Mother phone galat (10-digit)");
+        if (fatherPhone && !phoneSchema.safeParse(fatherPhone).success) errors.push("Father phone 10-digit Indian number nahi hai");
+        if (motherPhone && !phoneSchema.safeParse(motherPhone).success) errors.push("Mother phone 10-digit Indian number nahi hai");
         if (!admissionNo) errors.push("Admission no missing");
+        if (admissionNo && adminSeen.has(admissionNo))
+          errors.push(`Duplicate admission no "${admissionNo}" — pehle bhi is sheet me hai`);
+        if (admissionNo) adminSeen.add(admissionNo);
 
         return {
           rowIdx: i + 2, // sheet row (1-indexed + header)
@@ -133,7 +158,9 @@ export function BulkImportModal({ open, onOpenChange, classes }: Props) {
       setStep("review");
     } catch (err) {
       console.error(err);
-      toast.error("Excel parse fail ho gaya", { description: "Sahi format me upload karein." });
+      toast.error("Excel parse nahi ho payi", {
+        description: "File corrupt lag rahi hai ya sahi format me nahi hai. Template download karke try karein.",
+      });
     } finally {
       setParsing(false);
     }
@@ -172,9 +199,27 @@ export function BulkImportModal({ open, onOpenChange, classes }: Props) {
       qc.invalidateQueries({ queryKey: ["students"] });
       // Optimistically inject — backend already created, this re-pulls from server-only mock
       qc.setQueryData<StudentDTO[]>(["students"], (prev = []) => prev);
+      if (res.failed.length > 0) {
+        // Server-side rejections (mostly admission-no clashes against
+        // existing students) — surface each one so the operator can
+        // re-upload only the corrected rows.
+        const sample = res.failed.slice(0, 3).map((f) => `Row with adm ${f.admissionNo}: ${f.reason}`).join("\n");
+        const more = res.failed.length > 3 ? `\n…and ${res.failed.length - 3} more` : "";
+        toast.warning(`${res.count} imported, ${res.failed.length} rejected`, {
+          description: sample + more,
+          duration: 8000,
+        });
+      } else if (res.count > 0) {
+        toast.success(`${res.count} students imported successfully 🎉`);
+      }
     },
-    onError: () => {
-      toast.error("Import fail ho gaya");
+    onError: (err) => {
+      toast.error("Import nahi ho payi", {
+        description:
+          err instanceof Error
+            ? err.message
+            : "Internet check karein aur dobara try karein. Problem rahe to support contact karein.",
+      });
     },
   });
 

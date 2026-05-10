@@ -178,9 +178,27 @@ export function AddStudentDrawer({ open, onOpenChange, classes, seedAdmissionNo 
     },
     onError: (_e, _v, ctx) => {
       if (ctx) qc.setQueryData(QK, ctx.prev);
-      toast.error("Add fail ho gaya", { description: "Internet check karke try karein." });
+      toast.error("Add nahi ho paya", {
+        description: "Internet check karein aur dobara try karein. Problem rahe to support contact karein.",
+      });
     },
-    onSuccess: (created, _v, ctx) => {
+    onSuccess: (result, _v, ctx) => {
+      // Roll back optimistic insert when validation rejects (duplicate
+      // admission no, missing phone, etc.). Toast surfaces the specific
+      // reason so the user can fix the form rather than re-submitting blindly.
+      if (!result.ok) {
+        if (ctx) qc.setQueryData(QK, ctx.prev);
+        const friendly: Record<typeof result.code, string> = {
+          DUPLICATE_ADMISSION_NO: "Yeh admission number pehle se kisi student ka hai. Naya number try karein.",
+          MISSING_FIRST_NAME: "Pehla naam zaroori hai.",
+          MISSING_ADMISSION_NO: "Admission number zaroori hai.",
+          INVALID_PHONE: "Parent ka phone 10-digit Indian mobile number hona chahiye.",
+          MISSING_PARENT: "Kam se kam ek parent ka contact dijiye.",
+        };
+        toast.error("Save nahi ho paya", { description: friendly[result.code] ?? result.message });
+        return;
+      }
+      const created = result.student;
       qc.setQueryData<StudentDTO[]>(QK, (prev = []) =>
         [created, ...prev.filter((s) => s.id !== ctx?.optimisticId)]
       );

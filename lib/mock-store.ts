@@ -7,6 +7,7 @@
  * the lifetime of the dev server. When `features.database` flips on, the
  * server actions should branch to Prisma instead of touching this module.
  */
+import { cache } from "react";
 import type {
   ClassDTO,
   ParentDTO,
@@ -31,7 +32,12 @@ const rand = () => {
   return SEED / 233280;
 };
 const pick = <T,>(arr: readonly T[]) => arr[Math.floor(rand() * arr.length)]!;
-const id = (p: string) => `${p}_${Math.random().toString(36).slice(2, 10)}`;
+// Deterministic IDs: server (server actions / SSR) and client (React Query
+// cache) bundle the same module independently, so Math.random() would produce
+// different IDs in each runtime, breaking server actions that look records up
+// by ID. A counter keeps both runtimes in lockstep.
+let _idCounter = 0;
+const id = (p: string) => `${p}_${(++_idCounter).toString(36).padStart(6, "0")}`;
 
 // ---------- subjects -----------------------------------------------------
 
@@ -196,24 +202,29 @@ classes.forEach((c) => {
 });
 
 // ---------- selectors ---------------------------------------------------
+//
+// `cache()` dedupes within a single React server request. If page.tsx and a
+// nested Server Component both call `listStudents()`, the work runs once.
+// Safe here because the data is mutated only by server actions, which trigger
+// `revalidatePath` and start a fresh request anyway.
 
-export function listSubjects(): SubjectDTO[] {
+export const listSubjects = cache((): SubjectDTO[] => {
   return SUBJECT_DEFS.slice();
-}
+});
 
-export function listClasses(): ClassDTO[] {
+export const listClasses = cache((): ClassDTO[] => {
   return classes
     .slice()
     .sort((a, b) => a.grade - b.grade || a.section.localeCompare(b.section));
-}
+});
 
 export function getClass(id: string): ClassDTO | null {
   return classes.find((c) => c.id === id) ?? null;
 }
 
-export function listTeachers(): TeacherDTO[] {
+export const listTeachers = cache((): TeacherDTO[] => {
   return teachers.slice().sort((a, b) => a.fullName.localeCompare(b.fullName));
-}
+});
 
 export function getTeacher(id: string): TeacherDTO | null {
   return teachers.find((t) => t.id === id) ?? null;
@@ -285,15 +296,95 @@ export function nextAdmissionNo(): string {
   return `DAV${max + 1}`;
 }
 
+/** Strict typed errors so callers can show targeted validation UI. */
+export class StudentValidationError extends Error {
+  constructor(
+    public code:
+      | "MISSING_FIRST_NAME"
+      | "MISSING_ADMISSION_NO"
+      | "DUPLICATE_ADMISSION_NO"
+      | "INVALID_PHONE"
+      | "MISSING_PARENT",
+    message: string,
+    public detail?: { admissionNo?: string; phone?: string }
+  ) {
+    super(message);
+    this.name = "StudentValidationError";
+  }
+}
+
+/**
+ * Normalise an Indian phone string to 10 digits. Accepts:
+ *   "98765 43210", "+91 98765 43210", "098765-43210", "91-9876543210"
+ * Returns null on bad input (caller decides whether to throw).
+ */
+export function normaliseIndianPhone(raw: string | null | undefined): string | null {
+  if (raw == null) return null;
+  const digits = String(raw).replace(/\D/g, "");
+  if (digits.length === 10) return digits;
+  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+  if (digits.length === 13 && digits.startsWith("091")) return digits.slice(3);
+  return null;
+}
+
+function normaliseAdmissionNo(raw: string): string {
+  return raw.trim().toUpperCase().replace(/\s+/g, "");
+}
+
 export function createStudent(input: StudentInput): StudentDTO {
+  // Trim whitespace pre-validation so " Aarav " and "Aarav" don't both
+  // sneak in as different students.
+  const firstName = input.firstName?.trim() ?? "";
+  const lastName = input.lastName?.trim() ?? "";
+  const admissionNo = normaliseAdmissionNo(input.admissionNo ?? "");
+
+  if (!firstName) {
+    throw new StudentValidationError("MISSING_FIRST_NAME", "First name is required.");
+  }
+  if (!admissionNo) {
+    throw new StudentValidationError("MISSING_ADMISSION_NO", "Admission number is required.");
+  }
+  if (students.some((s) => normaliseAdmissionNo(s.admissionNo) === admissionNo)) {
+    throw new StudentValidationError(
+      "DUPLICATE_ADMISSION_NO",
+      `Admission number "${admissionNo}" is already taken.`,
+      { admissionNo }
+    );
+  }
+  if (!input.parents || input.parents.length === 0) {
+    throw new StudentValidationError("MISSING_PARENT", "At least one parent contact is required.");
+  }
+
+  // Normalise + validate every parent phone. We accept blank phones for
+  // a non-primary parent (e.g. mother who isn't reachable on a phone),
+  // but if a phone is present it must be a real Indian number.
+  const normalisedParents = input.parents.map((p) => {
+    if (p.phone && p.phone.trim()) {
+      const norm = normaliseIndianPhone(p.phone);
+      if (!norm) {
+        throw new StudentValidationError(
+          "INVALID_PHONE",
+          `Parent phone "${p.phone}" is not a valid 10-digit Indian number.`,
+          { phone: p.phone }
+        );
+      }
+      return { ...p, phone: norm, name: p.name?.trim() ?? "" };
+    }
+    return { ...p, phone: p.phone?.trim() ?? "", name: p.name?.trim() ?? "" };
+  });
+  // Guarantee exactly one primary parent — first parent if none flagged.
+  const hasPrimary = normalisedParents.some((p) => p.isPrimary);
+  if (!hasPrimary) normalisedParents[0]!.isPrimary = true;
+
   const cls = input.classId ? classes.find((c) => c.id === input.classId) ?? null : null;
-  const fullName = [input.firstName, input.lastName].filter(Boolean).join(" ").trim();
+  const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
   const newStudent: StudentDTO = {
     id: id("stu"),
-    admissionNo: input.admissionNo,
-    rollNo: input.rollNo ?? null,
-    firstName: input.firstName,
-    lastName: input.lastName ?? null,
+    admissionNo,
+    rollNo: input.rollNo?.trim() || null,
+    firstName,
+    lastName: lastName || null,
     fullName,
     classId: cls?.id ?? null,
     className: cls?.name ?? null,
@@ -302,12 +393,12 @@ export function createStudent(input: StudentInput): StudentDTO {
     gender: input.gender ?? null,
     dob: input.dob ?? null,
     bloodGroup: input.bloodGroup ?? null,
-    avatarUrl: input.avatarUrl ?? dicebear(`student-${input.admissionNo}`),
-    phone: input.phone ?? null,
-    address: input.address ?? null,
+    avatarUrl: input.avatarUrl ?? dicebear(`student-${admissionNo}`),
+    phone: input.phone ? normaliseIndianPhone(input.phone) ?? null : null,
+    address: input.address?.trim() || null,
     status: "active",
     joinedAt: input.joinedAt ?? new Date().toISOString(),
-    parents: input.parents.map((p) => ({
+    parents: normalisedParents.map((p) => ({
       id: id("usr_p"),
       name: p.name,
       phone: p.phone,
@@ -327,26 +418,42 @@ export function updateStudent(idArg: string, patch: Partial<StudentInput>): Stud
   const idx = students.findIndex((s) => s.id === idArg);
   if (idx === -1) return null;
   const prev = students[idx]!;
-  const fullName = [
-    patch.firstName ?? prev.firstName,
-    patch.lastName ?? prev.lastName,
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
+  const firstName = patch.firstName?.trim() ?? prev.firstName;
+  const lastName = patch.lastName?.trim() ?? prev.lastName ?? "";
+  const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
+
+  // When classId changes, refresh the denormalised className / classGrade /
+  // classSection too — otherwise the student card shows the old class label
+  // until the page is refreshed and the cache is invalidated.
+  const nextClassId = patch.classId !== undefined ? patch.classId : prev.classId;
+  const cls = nextClassId ? classes.find((c) => c.id === nextClassId) ?? null : null;
+  if (prev.classId && prev.classId !== nextClassId) {
+    const oldCls = classes.find((c) => c.id === prev.classId);
+    if (oldCls) oldCls.studentCount = Math.max(0, oldCls.studentCount - 1);
+  }
+  if (cls && prev.classId !== cls.id) cls.studentCount += 1;
+
+  // Phone is a passthrough until normalised; if patch supplies one we
+  // re-normalise to keep the stored value canonical.
+  const phoneRaw = patch.phone !== undefined ? patch.phone : prev.phone;
+  const phone = phoneRaw ? normaliseIndianPhone(phoneRaw) : null;
+
   const next: StudentDTO = {
     ...prev,
-    firstName: patch.firstName ?? prev.firstName,
-    lastName: patch.lastName ?? prev.lastName,
+    firstName,
+    lastName: lastName || null,
     fullName,
-    rollNo: patch.rollNo ?? prev.rollNo,
-    classId: patch.classId ?? prev.classId,
+    rollNo: patch.rollNo?.trim() ?? prev.rollNo,
+    classId: cls?.id ?? null,
+    className: cls?.name ?? null,
+    classGrade: cls?.grade ?? null,
+    classSection: cls?.section ?? null,
     gender: patch.gender ?? prev.gender,
     dob: patch.dob ?? prev.dob,
     bloodGroup: patch.bloodGroup ?? prev.bloodGroup,
     avatarUrl: patch.avatarUrl ?? prev.avatarUrl,
-    phone: patch.phone ?? prev.phone,
-    address: patch.address ?? prev.address,
+    phone,
+    address: patch.address?.trim() ?? prev.address,
   };
   students[idx] = next;
   return next;
@@ -376,9 +483,44 @@ export function restoreStudent(student: StudentDTO): void {
   if (cls) cls.studentCount += 1;
 }
 
-export function bulkCreateStudents(rows: StudentInput[]): { created: StudentDTO[] } {
-  const created = rows.map((r) => createStudent(r));
-  return { created };
+export interface BulkCreateResult {
+  created: StudentDTO[];
+  /** Per-row failures so the UI can show "5 imported, 2 had problems".
+   *  Index matches the position in the input array. */
+  failed: { rowIndex: number; admissionNo: string; reason: string; code: StudentValidationError["code"] | "UNKNOWN" }[];
+}
+
+export function bulkCreateStudents(rows: StudentInput[]): BulkCreateResult {
+  const created: StudentDTO[] = [];
+  const failed: BulkCreateResult["failed"] = [];
+
+  // Detect duplicate admission numbers WITHIN the batch up-front. Two
+  // rows pointing to "DAV1234" — only the first wins; the rest fail
+  // with a clear reason.
+  const seen = new Set<string>();
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!;
+    const key = (r.admissionNo ?? "").trim().toUpperCase();
+    if (seen.has(key)) {
+      failed.push({
+        rowIndex: i,
+        admissionNo: key,
+        reason: `Duplicate admission no "${key}" appears earlier in this sheet.`,
+        code: "DUPLICATE_ADMISSION_NO",
+      });
+      continue;
+    }
+    seen.add(key);
+
+    try {
+      created.push(createStudent(r));
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : String(err);
+      const code = err instanceof StudentValidationError ? err.code : "UNKNOWN";
+      failed.push({ rowIndex: i, admissionNo: key, reason, code });
+    }
+  }
+  return { created, failed };
 }
 
 export function createClass(input: ClassInput): ClassDTO {
