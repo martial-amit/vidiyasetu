@@ -33,6 +33,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { listPaymentsForStudent } from "@/lib/fees-store";
 import type { FeePaymentDTO, PaymentMethod } from "@/lib/fees-store";
 import { collectFee, sendPaymentLinkWhatsApp, createRazorpayOrderForPayments } from "@/app/actions/fees";
+import type { ReceiptDTO } from "@/lib/fees-store";
 import { ReceiptDownloadLink } from "@/components/fees/receipt-pdf";
 import { getStudent } from "@/lib/mock-store";
 import { cn, formatINR, formatDate } from "@/lib/utils";
@@ -71,7 +72,15 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
     staleTime: 5_000,
   });
 
-  const pendingPayments = payments.filter((p) => p.status !== "PAID" && p.amount - p.paidAmount > 0);
+  const pendingPayments = React.useMemo(
+    () => payments.filter((p) => p.status !== "PAID" && p.amount - p.paidAmount > 0),
+    [payments]
+  );
+
+  const pendingIdsKey = React.useMemo(
+    () => pendingPayments.map((p) => p.id).join(","),
+    [pendingPayments]
+  );
 
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(
     () => new Set(pendingPayments.map((p) => p.id))
@@ -79,7 +88,11 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
 
   React.useEffect(() => {
     setSelectedIds(new Set(pendingPayments.map((p) => p.id)));
-  }, [studentId, pendingPayments]);
+    // pendingIdsKey is a stable string of the current pending payment IDs;
+    // depending on the array directly would re-fire every render and reset
+    // the user's selection mid-edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [studentId, pendingIdsKey]);
 
   const selectedPayments = pendingPayments.filter((p) => selectedIds.has(p.id));
   const totalDuePaise = selectedPayments.reduce((s, p) => s + (p.amount - p.paidAmount), 0);
@@ -95,7 +108,7 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
 
   // ----- success state -----
   const [phase, setPhase] = React.useState<"idle" | "saving" | "success" | "online-pending">("idle");
-  const [receipt, setReceipt] = React.useState<NonNullable<Awaited<ReturnType<typeof collectFee>>>["receipt"] | null>(null);
+  const [receipt, setReceipt] = React.useState<ReceiptDTO | null>(null);
 
   function reset() {
     setPhase("idle");
@@ -111,8 +124,21 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
   const collectMutation = useMutation({
     mutationFn: collectFee,
     onSuccess: (r) => {
-      if (!r) {
-        toast.error("Collection fail ho gaya");
+      if (!r.ok) {
+        // Map domain error codes to caller-actionable toasts.
+        const friendly: Record<typeof r.code, { title: string; desc: string }> = {
+          INVALID_AMOUNT: { title: "Amount sahi nahi hai", desc: "Amount zero ya negative nahi ho sakti." },
+          OVERPAYMENT: {
+            title: "Amount zyada hai",
+            desc: r.dueTotal != null
+              ? `Total due sirf ₹${(r.dueTotal / 100).toLocaleString("en-IN")} hai. Bilkul utna hi collect karein.`
+              : "Selected fees ka total due check karein.",
+          },
+          ALREADY_PAID: { title: "Pehle se paid hai", desc: "Selected fees already PAID hain. Refund ke liye support contact karein." },
+          NO_PAYMENTS: { title: "Fee mil nahi paayi", desc: "Selected fees ki list page reload ke baad dobara try karein." },
+        };
+        const msg = friendly[r.code];
+        toast.error(msg.title, { description: msg.desc });
         setPhase("idle");
         return;
       }
@@ -132,7 +158,9 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
       });
     },
     onError: () => {
-      toast.error("Collection error");
+      toast.error("Collection nahi ho payi", {
+        description: "Internet check karein aur dobara try karein. Problem rahe to support contact karein.",
+      });
       setPhase("idle");
     },
   });
@@ -239,6 +267,7 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
         {phase === "success" && receipt ? (
           <SuccessCard
             receipt={receipt}
+            parentPhone={primary?.phone ?? null}
             onClose={() => onOpenChange(false)}
           />
         ) : phase === "online-pending" ? (
@@ -446,11 +475,29 @@ export function CollectFeeDrawer({ studentId, open, onOpenChange }: Props) {
 
 function SuccessCard({
   receipt,
+  parentPhone,
   onClose,
 }: {
-  receipt: NonNullable<Awaited<ReturnType<typeof collectFee>>>["receipt"];
+  receipt: ReceiptDTO;
+  parentPhone: string | null;
   onClose: () => void;
 }) {
+  const waHref = React.useMemo(() => {
+    const digits = (parentPhone ?? "").replace(/\D/g, "");
+    const phone = digits ? (digits.length === 10 ? "91" + digits : digits) : "";
+    const text = [
+      `Namaste ${receipt.parentName ?? ""} ji 🙏`,
+      ``,
+      `${receipt.studentName} ki fees ki receipt:`,
+      `Receipt #${receipt.receiptNo} · ${formatINR(receipt.amount / 100)} · ${receipt.method}`,
+      ``,
+      `Detailed receipt: saarthi.app/r/${receipt.receiptNo}`,
+      ``,
+      `Dhanyavaad — ${receipt.schoolName}`,
+    ].join("\n");
+    const base = phone ? `https://wa.me/${phone}` : `https://wa.me/`;
+    return `${base}?text=${encodeURIComponent(text)}`;
+  }, [parentPhone, receipt]);
   return (
     <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden p-6 text-center">
       <Confetti />
@@ -492,6 +539,15 @@ function SuccessCard({
             </>
           )}
         </ReceiptDownloadLink>
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100"
+        >
+          <WhatsAppIcon className="size-4" />
+          Share on WhatsApp
+        </a>
         <Button variant="glow" onClick={onClose}>
           <Sparkles className="size-4" /> Done
         </Button>
@@ -573,5 +629,13 @@ function Confetti() {
         />
       ))}
     </div>
+  );
+}
+
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.198.297-.767.966-.94 1.164-.173.198-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12.04 21.785h-.005a9.87 9.87 0 0 1-5.03-1.378l-.36-.214-3.74.98 1-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.886-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.892 6.992c-.002 5.45-4.437 9.888-9.886 9.888m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.413" />
+    </svg>
   );
 }

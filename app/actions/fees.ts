@@ -6,6 +6,7 @@ import {
   collectPayment as collectPaymentMock,
   createStructure as createStructureMock,
   deleteStructure as deleteStructureMock,
+  FeeCollectionError,
   getReceipt,
   markRazorpayPaid,
   type CollectInput,
@@ -18,14 +19,9 @@ import { listStudents } from "@/lib/mock-store";
 import { enqueue } from "@/lib/whatsapp/service";
 import { createRazorpayOrder, type CreateOrderResult } from "@/lib/razorpay/createOrder";
 
-function tinyDelay(ms = 320) {
-  return new Promise<void>((r) => setTimeout(r, ms + Math.random() * 240));
-}
-
 // ------------ Structure -------------------------------------------------
 
 export async function createFeeStructure(input: CreateStructureInput): Promise<FeeStructureDTO> {
-  await tinyDelay();
   const fs = createStructureMock(input);
 
   // Notify parents of impacted classes
@@ -53,14 +49,12 @@ export async function createFeeStructure(input: CreateStructureInput): Promise<F
 }
 
 export async function applyFeeStructure(structureId: string) {
-  await tinyDelay();
   const r = applyStructureMock(structureId);
   revalidatePath("/dashboard/admin/fees");
   return r;
 }
 
 export async function deleteFeeStructure(structureId: string) {
-  await tinyDelay();
   const ok = deleteStructureMock(structureId);
   revalidatePath("/dashboard/admin/fees/structure");
   return { ok };
@@ -68,13 +62,21 @@ export async function deleteFeeStructure(structureId: string) {
 
 // ------------ Collection -------------------------------------------------
 
-export async function collectFee(input: CollectInput): Promise<{
-  receipt: ReceiptDTO;
-  payments: FeePaymentDTO[];
-} | null> {
-  await tinyDelay(420);
-  const result = collectPaymentMock(input);
-  if (!result) return null;
+export type CollectFeeResult =
+  | { ok: true; receipt: ReceiptDTO; payments: FeePaymentDTO[] }
+  | { ok: false; code: FeeCollectionError["code"]; message: string; dueTotal?: number };
+
+export async function collectFee(input: CollectInput): Promise<CollectFeeResult> {
+  let result;
+  try {
+    result = collectPaymentMock(input);
+  } catch (err) {
+    if (err instanceof FeeCollectionError) {
+      return { ok: false, code: err.code, message: err.message, dueTotal: err.detail?.dueTotal };
+    }
+    throw err;
+  }
+  if (!result) return { ok: false, code: "NO_PAYMENTS", message: "No matching fee payments found." };
 
   // Trigger WhatsApp confirmation to parent
   const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === result.receipt.studentId);
@@ -95,7 +97,7 @@ export async function collectFee(input: CollectInput): Promise<{
 
   revalidatePath("/dashboard/admin/fees/collection");
   revalidatePath("/dashboard/parent/fees");
-  return result;
+  return { ok: true, receipt: result.receipt, payments: result.payments };
 }
 
 export async function fetchReceipt(receiptId: string): Promise<ReceiptDTO | null> {
@@ -109,7 +111,6 @@ export async function createRazorpayOrderForPayments(input: {
   studentId: string;
   amountPaise: number;
 }): Promise<CreateOrderResult & { paymentIds: string[]; appUrl: string | null }> {
-  await tinyDelay(180);
   const order = await createRazorpayOrder({
     amountPaise: input.amountPaise,
     receiptId: `rcp_${Date.now()}`,
@@ -125,7 +126,6 @@ export async function sendPaymentLinkWhatsApp(input: {
   amountPaise: number;
   orderId: string;
 }) {
-  await tinyDelay();
   const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === input.studentId);
   if (!stu) return { ok: false };
   const primary = stu.parents.find((p) => p.isPrimary) ?? stu.parents[0];
@@ -149,7 +149,6 @@ export async function confirmRazorpayPayment(input: {
   razorpayPaymentId: string;
   paymentIds: string[];
 }): Promise<{ receipt: ReceiptDTO } | null> {
-  await tinyDelay(620);
   // In demo mode skip signature check; webhook handler does the real verify.
   const r = markRazorpayPaid(input.orderId, {
     paymentIds: input.paymentIds,
@@ -164,7 +163,6 @@ export async function confirmRazorpayPayment(input: {
 // ------------ Reminders --------------------------------------------------
 
 export async function sendDefaulterReminders(studentIds: string[]) {
-  await tinyDelay();
   const students = listStudents({ pageSize: 5000 }).rows.filter((s) => studentIds.includes(s.id));
   let queued = 0;
   for (const s of students) {
@@ -186,7 +184,6 @@ export async function sendDefaulterReminders(studentIds: string[]) {
 // ------------ Tax certificate -------------------------------------------
 
 export async function generateTaxCertificate(studentId: string, financialYear: string) {
-  await tinyDelay(900);
   const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === studentId);
   if (!stu) return null;
   return {

@@ -70,7 +70,12 @@ export interface ReceiptDTO {
   items: { name: string; period: string; amount: number }[];
 }
 
-const id = (p: string) => `${p}_${Math.random().toString(36).slice(2, 10)}`;
+// Deterministic IDs so server (server actions) and client (React Query cache)
+// produce identical payment/receipt IDs after module bootstrap. Math.random()
+// here would diverge between the two bundles and break server actions that
+// look payments up by ID.
+let _idCounter = 0;
+const id = (p: string) => `${p}_${(++_idCounter).toString(36).padStart(6, "0")}`;
 
 const inrToPaise = (rupees: number) => Math.round(rupees * 100);
 
@@ -574,19 +579,86 @@ export interface CollectInput {
   reference?: string | null;
   notes?: string | null;
   collectedBy: string;
+  /** Idempotency token. When two collect calls arrive with the same key
+   *  (e.g. duplicate Razorpay webhook), the second returns the receipt
+   *  from the first instead of creating a new one. */
+  idempotencyKey?: string;
+}
+
+/** Typed errors so callers can show a friendly UI message. */
+export class FeeCollectionError extends Error {
+  constructor(
+    public code:
+      | "NO_PAYMENTS"
+      | "INVALID_AMOUNT"
+      | "OVERPAYMENT"
+      | "ALREADY_PAID",
+    message: string,
+    public detail?: { dueTotal?: number; receivedAmount?: number }
+  ) {
+    super(message);
+    this.name = "FeeCollectionError";
+  }
 }
 
 let RECEIPT_COUNTER = 25500;
+const IDEMPOTENCY_INDEX = new Map<string, string>(); // key → receiptId
+
+function makeReceiptNumber(): string {
+  const y = new Date().getFullYear();
+  return `RC-${y}-${String(++RECEIPT_COUNTER).padStart(6, "0")}`;
+}
 
 export function collectPayment(input: CollectInput): { receipt: ReceiptDTO; payments: FeePaymentDTO[] } | null {
-  const payments = PAYMENTS.filter((p) => input.paymentIds.includes(p.id));
-  if (payments.length === 0) return null;
+  // Idempotent replay: same key → return the original receipt.
+  if (input.idempotencyKey) {
+    const priorId = IDEMPOTENCY_INDEX.get(input.idempotencyKey);
+    if (priorId) {
+      const r = RECEIPTS.find((x) => x.id === priorId);
+      if (r) {
+        return { receipt: r, payments: PAYMENTS.filter((p) => r.paymentIds.includes(p.id)) };
+      }
+    }
+  }
 
-  const totalDue = payments.reduce((s, p) => s + (p.amount - p.paidAmount), 0);
+  const payments = PAYMENTS.filter((p) => input.paymentIds.includes(p.id));
+  if (payments.length === 0) {
+    throw new FeeCollectionError("NO_PAYMENTS", "Selected fee payments not found.");
+  }
+
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new FeeCollectionError(
+      "INVALID_AMOUNT",
+      `Amount must be greater than zero. Received ${input.amount}.`,
+      { receivedAmount: input.amount }
+    );
+  }
+
+  const dueTotal = payments.reduce((s, p) => s + Math.max(0, p.amount - p.paidAmount), 0);
+  if (dueTotal === 0) {
+    throw new FeeCollectionError(
+      "ALREADY_PAID",
+      "All selected fees are already paid in full.",
+      { dueTotal: 0, receivedAmount: input.amount }
+    );
+  }
+  if (input.amount > dueTotal) {
+    throw new FeeCollectionError(
+      "OVERPAYMENT",
+      `Payment of ${input.amount / 100} exceeds total due of ${dueTotal / 100}. Please collect only the outstanding amount.`,
+      { dueTotal, receivedAmount: input.amount }
+    );
+  }
+
   let remaining = input.amount;
+  // Track exactly how much got applied to each payment in this transaction —
+  // the receipt items below need this to reflect the actual collection, not
+  // the cumulative paid-to-date.
+  const appliedById = new Map<string, number>();
   for (const p of payments) {
     const due = p.amount - p.paidAmount;
     const apply = Math.min(due, remaining);
+    appliedById.set(p.id, apply);
     p.paidAmount += apply;
     remaining -= apply;
     if (p.paidAmount >= p.amount) {
@@ -603,18 +675,19 @@ export function collectPayment(input: CollectInput): { receipt: ReceiptDTO; paym
     }
     if (remaining <= 0) break;
   }
+  const collected = input.amount - remaining;
 
   const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === payments[0]!.studentId);
   const primary = stu?.parents.find((p) => p.isPrimary) ?? stu?.parents[0];
 
   const receipt: ReceiptDTO = {
     id: id("rcpt"),
-    receiptNo: `RC${++RECEIPT_COUNTER}`,
+    receiptNo: makeReceiptNumber(),
     paymentIds: payments.map((p) => p.id),
     studentId: payments[0]!.studentId,
     studentName: payments[0]!.studentName,
     className: payments[0]!.className,
-    amount: Math.min(input.amount, totalDue),
+    amount: collected,
     method: input.method,
     reference: input.reference ?? null,
     notes: input.notes ?? null,
@@ -623,10 +696,14 @@ export function collectPayment(input: CollectInput): { receipt: ReceiptDTO; paym
     schoolName: "DAV Public School, Ludhiana",
     schoolAddress: "Pakhowal Road, Ludhiana, Punjab 141008",
     parentName: primary?.name ?? null,
-    items: payments.map((p) => ({ name: p.feeName, period: shortPeriod(p.feeName), amount: Math.min(p.amount - (p.amount - p.paidAmount === 0 ? 0 : p.amount - p.paidAmount), p.amount) })),
+    items: payments.map((p) => ({ name: p.feeName, period: shortPeriod(p.feeName), amount: appliedById.get(p.id) ?? 0 })),
   };
   RECEIPTS.push(receipt);
   for (const p of payments.filter((p) => p.status === "PAID")) p.receiptId = receipt.id;
+
+  if (input.idempotencyKey) {
+    IDEMPOTENCY_INDEX.set(input.idempotencyKey, receipt.id);
+  }
 
   return { receipt, payments };
 }
@@ -637,12 +714,32 @@ function shortPeriod(name: string) {
 }
 
 export function markRazorpayPaid(orderRef: string, opts: { paymentIds: string[]; razorpayPaymentId: string; reference?: string | null; collectedBy?: string }) {
+  const dueTotal = PAYMENTS
+    .filter((p) => opts.paymentIds.includes(p.id))
+    .reduce((s, p) => s + Math.max(0, p.amount - p.paidAmount), 0);
+
+  // Idempotency: if Razorpay sends the same webhook twice (or our retry
+  // does), the dueTotal will be 0 the second time. Look up an existing
+  // receipt for this razorpayPaymentId before throwing ALREADY_PAID.
+  if (dueTotal === 0) {
+    const existing = RECEIPTS.find(
+      (r) => r.reference === opts.razorpayPaymentId && r.method === "RAZORPAY"
+    );
+    if (existing) {
+      return { receipt: existing, payments: PAYMENTS.filter((p) => existing.paymentIds.includes(p.id)) };
+    }
+    return null;
+  }
+
   const result = collectPayment({
     paymentIds: opts.paymentIds,
     method: "RAZORPAY",
-    amount: PAYMENTS.filter((p) => opts.paymentIds.includes(p.id)).reduce((s, p) => s + (p.amount - p.paidAmount), 0),
+    amount: dueTotal,
     reference: opts.reference ?? opts.razorpayPaymentId,
     collectedBy: opts.collectedBy ?? "Razorpay (online)",
+    // The razorpayPaymentId is unique per successful payment — perfect
+    // idempotency key for collectPayment's replay short-circuit.
+    idempotencyKey: `rzp:${opts.razorpayPaymentId}`,
   });
   // tag rzp orderRef on first payment
   const first = PAYMENTS.find((p) => p.id === opts.paymentIds[0]);
