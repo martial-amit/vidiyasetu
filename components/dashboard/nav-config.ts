@@ -24,6 +24,7 @@ import {
   Cake,
   MessageCircle,
   Wand2,
+  Brain,
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Feature } from "@/lib/feature-flags";
@@ -88,6 +89,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
       label: "Insights",
       items: [
         { href: "/dashboard/admin/reports", label: "Reports", icon: BarChart3 },
+        { href: "/dashboard/admin/insights", label: "Predictive Insights", icon: Brain, flag: "predictiveInsights", isNew: true },
         { href: "/dashboard/admin/wishes", label: "Auto-wishes", icon: Cake, flag: "autoWishes", isNew: true },
         { href: "/dashboard/admin/settings", label: "Settings", icon: Settings, bottom: true },
       ],
