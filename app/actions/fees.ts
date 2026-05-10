@@ -1,0 +1,202 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import {
+  applyStructureToStudents as applyStructureMock,
+  collectPayment as collectPaymentMock,
+  createStructure as createStructureMock,
+  deleteStructure as deleteStructureMock,
+  getReceipt,
+  markRazorpayPaid,
+  type CollectInput,
+  type CreateStructureInput,
+  type FeePaymentDTO,
+  type FeeStructureDTO,
+  type ReceiptDTO,
+} from "@/lib/fees-store";
+import { listStudents } from "@/lib/mock-store";
+import { enqueue } from "@/lib/whatsapp/service";
+import { createRazorpayOrder, type CreateOrderResult } from "@/lib/razorpay/createOrder";
+
+function tinyDelay(ms = 320) {
+  return new Promise<void>((r) => setTimeout(r, ms + Math.random() * 240));
+}
+
+// ------------ Structure -------------------------------------------------
+
+export async function createFeeStructure(input: CreateStructureInput): Promise<FeeStructureDTO> {
+  await tinyDelay();
+  const fs = createStructureMock(input);
+
+  // Notify parents of impacted classes
+  const students = listStudents({ pageSize: 5000 }).rows;
+  for (const s of students) {
+    if (!s.classId || !fs.classIds.includes(s.classId)) continue;
+    const primary = s.parents.find((p) => p.isPrimary) ?? s.parents[0];
+    if (!primary) continue;
+    enqueue({
+      to: primary.phone,
+      template: "fee_structure_announcement",
+      variables: {
+        parentName: primary.name,
+        studentName: s.fullName,
+        feeName: fs.name,
+        amount: (fs.amount / 100).toString(),
+        dueDate: fs.dueDate ?? "",
+      },
+    });
+  }
+
+  revalidatePath("/dashboard/admin/fees/structure");
+  revalidatePath("/dashboard/admin/fees/collection");
+  return fs;
+}
+
+export async function applyFeeStructure(structureId: string) {
+  await tinyDelay();
+  const r = applyStructureMock(structureId);
+  revalidatePath("/dashboard/admin/fees");
+  return r;
+}
+
+export async function deleteFeeStructure(structureId: string) {
+  await tinyDelay();
+  const ok = deleteStructureMock(structureId);
+  revalidatePath("/dashboard/admin/fees/structure");
+  return { ok };
+}
+
+// ------------ Collection -------------------------------------------------
+
+export async function collectFee(input: CollectInput): Promise<{
+  receipt: ReceiptDTO;
+  payments: FeePaymentDTO[];
+} | null> {
+  await tinyDelay(420);
+  const result = collectPaymentMock(input);
+  if (!result) return null;
+
+  // Trigger WhatsApp confirmation to parent
+  const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === result.receipt.studentId);
+  const primary = stu?.parents.find((p) => p.isPrimary) ?? stu?.parents[0];
+  if (primary) {
+    enqueue({
+      to: primary.phone,
+      template: "fee_paid_confirmation",
+      variables: {
+        parentName: primary.name,
+        studentName: result.receipt.studentName,
+        amount: (result.receipt.amount / 100).toString(),
+        receiptNo: result.receipt.receiptNo,
+        receiptUrl: `/dashboard/admin/fees/receipt/${result.receipt.id}`,
+      },
+    });
+  }
+
+  revalidatePath("/dashboard/admin/fees/collection");
+  revalidatePath("/dashboard/parent/fees");
+  return result;
+}
+
+export async function fetchReceipt(receiptId: string): Promise<ReceiptDTO | null> {
+  return getReceipt(receiptId);
+}
+
+// ------------ Razorpay (Online) ------------------------------------------
+
+export async function createRazorpayOrderForPayments(input: {
+  paymentIds: string[];
+  studentId: string;
+  amountPaise: number;
+}): Promise<CreateOrderResult & { paymentIds: string[]; appUrl: string | null }> {
+  await tinyDelay(180);
+  const order = await createRazorpayOrder({
+    amountPaise: input.amountPaise,
+    receiptId: `rcp_${Date.now()}`,
+    studentId: input.studentId,
+    notes: { paymentIds: input.paymentIds.join(",") },
+  });
+  return { ...order, paymentIds: input.paymentIds, appUrl: process.env.NEXT_PUBLIC_APP_URL ?? null };
+}
+
+export async function sendPaymentLinkWhatsApp(input: {
+  studentId: string;
+  paymentIds: string[];
+  amountPaise: number;
+  orderId: string;
+}) {
+  await tinyDelay();
+  const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === input.studentId);
+  if (!stu) return { ok: false };
+  const primary = stu.parents.find((p) => p.isPrimary) ?? stu.parents[0];
+  if (!primary) return { ok: false };
+  const link = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://app.saarthi.school"}/pay/${input.orderId}`;
+  enqueue({
+    to: primary.phone,
+    template: "payment_link",
+    variables: {
+      parentName: primary.name,
+      studentName: stu.fullName,
+      amount: (input.amountPaise / 100).toString(),
+      link,
+    },
+  });
+  return { ok: true, link };
+}
+
+export async function confirmRazorpayPayment(input: {
+  orderId: string;
+  razorpayPaymentId: string;
+  paymentIds: string[];
+}): Promise<{ receipt: ReceiptDTO } | null> {
+  await tinyDelay(620);
+  // In demo mode skip signature check; webhook handler does the real verify.
+  const r = markRazorpayPaid(input.orderId, {
+    paymentIds: input.paymentIds,
+    razorpayPaymentId: input.razorpayPaymentId,
+  });
+  if (!r) return null;
+  revalidatePath("/dashboard/admin/fees/collection");
+  revalidatePath("/dashboard/parent/fees");
+  return { receipt: r.receipt };
+}
+
+// ------------ Reminders --------------------------------------------------
+
+export async function sendDefaulterReminders(studentIds: string[]) {
+  await tinyDelay();
+  const students = listStudents({ pageSize: 5000 }).rows.filter((s) => studentIds.includes(s.id));
+  let queued = 0;
+  for (const s of students) {
+    const primary = s.parents.find((p) => p.isPrimary) ?? s.parents[0];
+    if (!primary) continue;
+    enqueue({
+      to: primary.phone,
+      template: "fee_overdue_reminder",
+      variables: {
+        parentName: primary.name,
+        studentName: s.fullName,
+      },
+    });
+    queued++;
+  }
+  return { queued };
+}
+
+// ------------ Tax certificate -------------------------------------------
+
+export async function generateTaxCertificate(studentId: string, financialYear: string) {
+  await tinyDelay(900);
+  const stu = listStudents({ pageSize: 5000 }).rows.find((s) => s.id === studentId);
+  if (!stu) return null;
+  return {
+    studentName: stu.fullName,
+    fy: financialYear,
+    schoolName: "DAV Public School, Ludhiana",
+    schoolPan: "AAATD1234E",
+    parent: stu.parents.find((p) => p.isPrimary)?.name ?? null,
+    /** Real impl: aggregate paid amounts within FY range. Demo uses mock. */
+    totalPaid: 4500 * 4 + 1200 * 4 + 15000,
+    issuedAt: new Date().toISOString(),
+  };
+}

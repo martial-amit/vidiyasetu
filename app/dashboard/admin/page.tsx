@@ -13,6 +13,8 @@ import {
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { formatINR } from "@/lib/utils";
+import { todaysCollection, pendingTotals } from "@/lib/fees-store";
+import { TodaysCollectionWidget } from "@/components/fees/todays-collection-widget";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -39,6 +41,12 @@ const ACTIVITY: ActivityRow[] = [
 export default async function AdminDashboardPage() {
   const user = await getCurrentUser();
   const greeting = computeGreeting();
+  const today = todaysCollection(new Date().toISOString());
+  const monthSoFar = await import("@/lib/fees-store").then((m) => m.thisMonthCollection());
+  const thisMonthAmount = monthSoFar.total;
+  const pending = pendingTotals();
+  const pendingAmount = pending.total;
+  const defaulterCount = pending.defaulters;
 
   return (
     <div className="space-y-8">
@@ -86,11 +94,11 @@ export default async function AdminDashboardPage() {
           <StatCard
             icon={IndianRupee}
             label="Fees collected (Jan)"
-            value={428500}
+            value={Math.round(thisMonthAmount / 100)}
             format={(n) => formatINR(n).replace("₹", "")}
             prefix="₹"
             trend={{ value: 18 }}
-            caption="₹93k pending · 12 defaulters"
+            caption={`₹${Math.round(pendingAmount / 100 / 1000)}k pending · ${defaulterCount} defaulters`}
             tone="amber"
             spark={[0.3, 0.4, 0.5, 0.55, 0.7, 0.78, 0.82]}
           />
@@ -112,6 +120,13 @@ export default async function AdminDashboardPage() {
         <SectionLabel title="Quick actions" caption="Roz ki cheezein, ek click me" />
         <QuickActions actions={QUICK} />
       </section>
+
+      {/* Today's collection */}
+      <TodaysCollectionWidget
+        amount={today.total}
+        count={today.count}
+        byMethod={today.byMethod}
+      />
 
       {/* Two-column: Activity + Pending */}
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
