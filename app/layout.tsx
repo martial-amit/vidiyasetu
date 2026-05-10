@@ -7,6 +7,7 @@ import { CustomCursor } from "@/components/shared/custom-cursor";
 import { PageTransition } from "@/components/animations";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { QueryProvider } from "@/components/providers/query-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -46,11 +47,13 @@ export default function RootLayout({
       <body className={`${inter.variable} ${devanagari.variable} font-sans`}>
         <AuthProvider>
           <ThemeProvider>
-            <TooltipProvider delayDuration={120}>
-              <CustomCursor />
-              <PageTransition>{children}</PageTransition>
-              <Toaster />
-            </TooltipProvider>
+            <QueryProvider>
+              <TooltipProvider delayDuration={120}>
+                <CustomCursor />
+                <PageTransition>{children}</PageTransition>
+                <Toaster />
+              </TooltipProvider>
+            </QueryProvider>
           </ThemeProvider>
         </AuthProvider>
       </body>

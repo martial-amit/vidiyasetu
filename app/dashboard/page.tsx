@@ -22,7 +22,7 @@ import { QuickActions, type QuickAction } from "@/components/dashboard/quick-act
 import { FadeIn, StaggerChildren, StaggerItem } from "@/components/animations";
 
 const QUICK: QuickAction[] = [
-  { href: "/dashboard/students?new=1", icon: UserRoundPlus, label: "Add student", caption: "Naya admission", tone: "primary" },
+  { href: "/dashboard/admin/students?new=1", icon: UserRoundPlus, label: "Add student", caption: "Naya admission", tone: "primary" },
   { href: "/dashboard/attendance", icon: CalendarCheck, label: "Mark attendance", caption: "Class-wise haazri", tone: "success" },
   { href: "/dashboard/fees?new=1", icon: IndianRupee, label: "Collect fees", caption: "Cash / UPI / Razorpay", tone: "amber" },
   { href: "/dashboard/notices?new=1", icon: Megaphone, label: "Send notice", caption: "Parents ko WhatsApp pe", tone: "violet" },

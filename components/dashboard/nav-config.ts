@@ -37,9 +37,9 @@ export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
     {
       items: [
         { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, bottom: true },
-        { href: "/dashboard/students", label: "Students", hindiHint: "vidyarthi", icon: Users, bottom: true },
-        { href: "/dashboard/teachers", label: "Teachers", hindiHint: "shikshak", icon: GraduationCap },
-        { href: "/dashboard/classes", label: "Classes", icon: School },
+        { href: "/dashboard/admin/students", label: "Students", hindiHint: "vidyarthi", icon: Users, bottom: true },
+        { href: "/dashboard/admin/teachers", label: "Teachers", hindiHint: "shikshak", icon: GraduationCap },
+        { href: "/dashboard/admin/classes", label: "Classes", icon: School },
       ],
     },
     {
