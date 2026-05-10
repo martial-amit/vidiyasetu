@@ -28,17 +28,63 @@ export interface AttendanceSnapshot {
 }
 
 const store = new Map<string, AttendanceSnapshot>();
+/** Static daily roll-up so page renders consistently between requests. Cleared
+ *  on saveAttendance so the dashboard reflects fresh marks. */
+const DAILY_CACHE = new Map<string, { schoolPct: number; perClass: Map<string, number> }>();
 
 const k = (classId: string, dateISO: string) => `${classId}:${dateISO}`;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Deterministic 0..1 hash so synthetic attendance is identical on SSR and client.
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 10000) / 10000;
+}
 
 export function todayISO(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/**
+ * Validates dateISO is YYYY-MM-DD, an actual calendar date, and not in
+ * the future. Returns the same string for chaining; throws with a
+ * caller-actionable message otherwise.
+ */
+export function assertAttendanceDate(dateISO: string): string {
+  if (!DATE_RE.test(dateISO)) {
+    throw new Error(`Invalid date format: "${dateISO}". Expected YYYY-MM-DD.`);
+  }
+  const parsed = new Date(`${dateISO}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== dateISO) {
+    throw new Error(`Not a real calendar date: "${dateISO}".`);
+  }
+  if (dateISO > todayISO()) {
+    throw new Error("Attendance can't be marked for a future date.");
+  }
+  return dateISO;
+}
+
 export function getAttendance(classId: string, dateISO: string): AttendanceSnapshot {
+  if (!classId) throw new Error("classId is required.");
+  if (!DATE_RE.test(dateISO)) {
+    throw new Error(`Invalid date format: "${dateISO}". Expected YYYY-MM-DD.`);
+  }
   const key = k(classId, dateISO);
   if (store.has(key)) return store.get(key)!;
   return { classId, date: dateISO, records: [], locked: false };
+}
+
+export interface SaveAttendanceResult {
+  snapshot: AttendanceSnapshot;
+  /** studentIds whose status flipped to ABSENT this save (used for
+   *  idempotent absent-alerts so we don't WhatsApp the parent twice). */
+  newlyAbsent: string[];
+  /** studentIds we received but couldn't save (not in class, etc.) */
+  rejected: string[];
 }
 
 export function saveAttendance(opts: {
@@ -46,17 +92,48 @@ export function saveAttendance(opts: {
   dateISO: string;
   records: AttendanceRecord[];
   markedById?: string | null;
-}): AttendanceSnapshot {
+  /** When provided, records with studentIds outside this list are dropped */
+  allowedStudentIds?: ReadonlyArray<string>;
+}): SaveAttendanceResult {
+  if (!opts.classId) throw new Error("classId is required.");
+  assertAttendanceDate(opts.dateISO);
+
+  const allowedSet = opts.allowedStudentIds ? new Set(opts.allowedStudentIds) : null;
+  const validRecords: AttendanceRecord[] = [];
+  const rejected: string[] = [];
+  const seenStudent = new Set<string>();
+  for (const r of opts.records) {
+    if (seenStudent.has(r.studentId)) continue; // de-dupe within a single payload
+    seenStudent.add(r.studentId);
+    if (allowedSet && !allowedSet.has(r.studentId)) {
+      rejected.push(r.studentId);
+      continue;
+    }
+    validRecords.push({ ...r, markedAt: r.markedAt ?? new Date().toISOString() });
+  }
+
+  const prior = store.get(k(opts.classId, opts.dateISO));
+  const priorAbsent = new Set(
+    (prior?.records ?? []).filter((r) => r.status === "ABSENT").map((r) => r.studentId)
+  );
+  const newlyAbsent = validRecords
+    .filter((r) => r.status === "ABSENT" && !priorAbsent.has(r.studentId))
+    .map((r) => r.studentId);
+
   const snapshot: AttendanceSnapshot = {
     classId: opts.classId,
     date: opts.dateISO,
-    records: opts.records.map((r) => ({ ...r, markedAt: r.markedAt ?? new Date().toISOString() })),
+    records: validRecords,
     markedById: opts.markedById ?? null,
     markedAt: new Date().toISOString(),
     locked: true,
   };
   store.set(k(opts.classId, opts.dateISO), snapshot);
-  return snapshot;
+
+  // Invalidate the school-wide daily cache so the dashboard reflects this save.
+  DAILY_CACHE.delete(opts.dateISO);
+
+  return { snapshot, newlyAbsent, rejected };
 }
 
 // ----- Aggregate views (admin / parent) ----------------------------------
@@ -93,7 +170,9 @@ export function schoolDailySummary(dateISO: string) {
     const snap = store.get(k(s.classId, dateISO));
     const rec = snap?.records.find((r) => r.studentId === s.id);
     // Default to attendancePct-derived synthetic marks if not yet marked.
-    const status = rec?.status ?? (Math.random() < s.attendancePct / 100 ? "PRESENT" : "ABSENT");
+    // Deterministic seed so SSR and client agree (avoids hydration mismatch).
+    const seed = hashSeed(`${dateISO}|${s.id}`);
+    const status = rec?.status ?? (seed < s.attendancePct / 100 ? "PRESENT" : "ABSENT");
     if (status === "PRESENT") {
       totalPresent++;
       b.present++;
@@ -104,8 +183,6 @@ export function schoolDailySummary(dateISO: string) {
   return { totalStudents, totalPresent, pct, byClass };
 }
 
-/** Static daily roll-up so page renders consistently between requests. */
-const DAILY_CACHE = new Map<string, { schoolPct: number; perClass: Map<string, number> }>();
 export function stableSchoolDaily(dateISO: string) {
   if (DAILY_CACHE.has(dateISO)) return DAILY_CACHE.get(dateISO)!;
   const v = schoolDailySummary(dateISO);
