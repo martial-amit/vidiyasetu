@@ -20,6 +20,8 @@ import {
   CalendarDays,
   Briefcase,
   Inbox,
+  Crown,
+  Cake,
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Phase2Feature } from "@/lib/feature-flags";
@@ -50,6 +52,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
     {
       items: [
         { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard, bottom: true },
+        { href: "/dashboard/admin/principal", label: "Principal", icon: Crown, flag: "principalDashboard", isNew: true },
         { href: "/dashboard/admin/students", label: "Students", hindiHint: "vidyarthi", icon: Users, bottom: true },
         { href: "/dashboard/admin/teachers", label: "Teachers", hindiHint: "shikshak", icon: GraduationCap },
         { href: "/dashboard/admin/classes", label: "Classes", icon: School },
@@ -82,6 +85,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
       label: "Insights",
       items: [
         { href: "/dashboard/admin/reports", label: "Reports", icon: BarChart3 },
+        { href: "/dashboard/admin/wishes", label: "Auto-wishes", icon: Cake, flag: "autoWishes", isNew: true },
         { href: "/dashboard/admin/settings", label: "Settings", icon: Settings, bottom: true },
       ],
     },
