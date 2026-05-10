@@ -102,13 +102,13 @@ export async function requireActiveSubscription(): Promise<SaarthiUser> {
 export function rolesHome(role: UserRole): string {
   switch (role) {
     case "TEACHER":
-      return "/teacher";
+      return "/dashboard/teacher";
     case "PARENT":
     case "STUDENT":
-      return "/parent";
+      return "/dashboard/parent";
     case "SUPER_ADMIN":
     case "SCHOOL_ADMIN":
     default:
-      return "/dashboard";
+      return "/dashboard/admin";
   }
 }

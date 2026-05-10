@@ -36,7 +36,7 @@ export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
   admin: [
     {
       items: [
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, bottom: true },
+        { href: "/dashboard/admin", label: "Dashboard", icon: LayoutDashboard, bottom: true },
         { href: "/dashboard/admin/students", label: "Students", hindiHint: "vidyarthi", icon: Users, bottom: true },
         { href: "/dashboard/admin/teachers", label: "Teachers", hindiHint: "shikshak", icon: GraduationCap },
         { href: "/dashboard/admin/classes", label: "Classes", icon: School },
@@ -45,50 +45,50 @@ export const NAV_BY_ROLE: Record<NavRole, NavGroup[]> = {
     {
       label: "Day-to-day",
       items: [
-        { href: "/dashboard/attendance", label: "Attendance", hindiHint: "haazri", icon: CalendarCheck, bottom: true },
-        { href: "/dashboard/fees", label: "Fees", icon: IndianRupee, bottom: true },
-        { href: "/dashboard/homework", label: "Homework", icon: BookOpen },
-        { href: "/dashboard/exams", label: "Exams & Results", icon: Award },
-        { href: "/dashboard/notices", label: "Notices", icon: Megaphone, badge: 2 },
+        { href: "/dashboard/admin/attendance", label: "Attendance", hindiHint: "haazri", icon: CalendarCheck, bottom: true },
+        { href: "/dashboard/admin/fees", label: "Fees", icon: IndianRupee, bottom: true },
+        { href: "/dashboard/admin/homework", label: "Homework", icon: BookOpen },
+        { href: "/dashboard/admin/exams", label: "Exams & Results", icon: Award },
+        { href: "/dashboard/admin/notices", label: "Notices", icon: Megaphone, badge: 2 },
       ],
     },
     {
       label: "Insights",
       items: [
-        { href: "/dashboard/reports", label: "Reports", icon: BarChart3 },
-        { href: "/dashboard/settings", label: "Settings", icon: Settings, bottom: true },
+        { href: "/dashboard/admin/reports", label: "Reports", icon: BarChart3 },
+        { href: "/dashboard/admin/settings", label: "Settings", icon: Settings, bottom: true },
       ],
     },
   ],
   teacher: [
     {
       items: [
-        { href: "/teacher", label: "Home", icon: Home, bottom: true },
-        { href: "/teacher/classes", label: "My Classes", icon: School, bottom: true },
-        { href: "/teacher/attendance", label: "Attendance", hindiHint: "haazri", icon: CalendarCheck, bottom: true },
+        { href: "/dashboard/teacher", label: "Home", icon: Home, bottom: true },
+        { href: "/dashboard/teacher/classes", label: "My Classes", icon: School, bottom: true },
+        { href: "/dashboard/teacher/attendance", label: "Attendance", hindiHint: "haazri", icon: CalendarCheck, bottom: true },
       ],
     },
     {
       items: [
-        { href: "/teacher/homework", label: "Homework", icon: BookOpen, bottom: true },
-        { href: "/teacher/marks", label: "Marks Entry", icon: Pencil },
-        { href: "/teacher/notices", label: "Notices", icon: Megaphone, bottom: true },
+        { href: "/dashboard/teacher/homework", label: "Homework", icon: BookOpen, bottom: true },
+        { href: "/dashboard/teacher/marks", label: "Marks Entry", icon: Pencil },
+        { href: "/dashboard/teacher/notices", label: "Notices", icon: Megaphone, bottom: true },
       ],
     },
   ],
   parent: [
     {
       items: [
-        { href: "/parent", label: "Home", icon: Home, bottom: true },
-        { href: "/parent/attendance", label: "Attendance", icon: CalendarCheck, bottom: true },
-        { href: "/parent/fees", label: "Fees", icon: IndianRupee, bottom: true, badge: "due" },
+        { href: "/dashboard/parent", label: "Home", icon: Home, bottom: true },
+        { href: "/dashboard/parent/attendance", label: "Attendance", icon: CalendarCheck, bottom: true },
+        { href: "/dashboard/parent/fees", label: "Fees", icon: IndianRupee, bottom: true, badge: "due" },
       ],
     },
     {
       items: [
-        { href: "/parent/homework", label: "Homework", icon: BookOpen, bottom: true },
-        { href: "/parent/results", label: "Results", icon: Award },
-        { href: "/parent/notices", label: "Notices", icon: Megaphone, bottom: true, badge: 3 },
+        { href: "/dashboard/parent/homework", label: "Homework", icon: BookOpen, bottom: true },
+        { href: "/dashboard/parent/results", label: "Results", icon: Award },
+        { href: "/dashboard/parent/notices", label: "Notices", icon: Megaphone, bottom: true, badge: 3 },
       ],
     },
   ],
