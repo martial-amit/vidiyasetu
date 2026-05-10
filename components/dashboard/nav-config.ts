@@ -19,6 +19,7 @@ import {
   IdCard,
   CalendarDays,
   Briefcase,
+  Inbox,
   type LucideIcon,
 } from "lucide-react";
 import { isFeatureEnabled, type Phase2Feature } from "@/lib/feature-flags";
@@ -62,6 +63,7 @@ const RAW_NAV: Record<NavRole, NavGroup[]> = {
         { href: "/dashboard/admin/homework", label: "Homework", icon: BookOpen },
         { href: "/dashboard/admin/exams", label: "Exams & Results", icon: Award },
         { href: "/dashboard/admin/notices", label: "Notices", icon: Megaphone, badge: 2 },
+        { href: "/dashboard/admin/admissions", label: "Admissions", icon: Inbox, flag: "onlineAdmissions", isNew: true },
         { href: "/dashboard/admin/events", label: "Events", icon: CalendarDays, flag: "events", isNew: true },
       ],
     },
