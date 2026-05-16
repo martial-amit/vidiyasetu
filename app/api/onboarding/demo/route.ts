@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { createDemoOrganisation } from "@/lib/org/store";
 import { ORG_COOKIE, CAMPUS_COOKIE } from "@/lib/org/server";
+import { enforceRateLimit } from "@/lib/quota-middleware";
 
 const bodySchema = z.object({
   name: z.string().min(2),
@@ -10,7 +11,13 @@ const bodySchema = z.object({
   city: z.string().optional(),
 });
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  // Public endpoint — anyone can hit it to provision a demo org. 5 per
+  // 10 minutes per IP is generous for legitimate demos, tight enough to
+  // stop spammers from filling the demo store.
+  const limited = enforceRateLimit(req, { limit: 5, windowMs: 600_000, bucket: "demo-onboarding" });
+  if (limited) return limited;
+
   let parsed;
   try {
     parsed = bodySchema.parse(await req.json());

@@ -103,7 +103,10 @@ function SchoolHeader({
         style={{ backgroundColor: primaryColor ?? "#2563EB" }}
       >
         {schoolLogo ? (
-          <img src={schoolLogo} alt="" className="h-full w-full rounded-xl object-cover" />
+          // School logos are user-uploaded (data: / blob: / Supabase Storage URLs)
+          // — Next/Image needs known domains in next.config; <img> stays simpler here.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={schoolLogo} alt="School logo" className="h-full w-full rounded-xl object-cover" />
         ) : (
           <Sparkles className="size-4" />
         )}

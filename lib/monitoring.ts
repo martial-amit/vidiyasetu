@@ -23,7 +23,6 @@ export interface ErrorContext {
  * never throws, never blocks.
  */
 export function captureException(err: unknown, context: ErrorContext = {}) {
-  // eslint-disable-next-line no-console
   console.error("[monitoring]", err, context);
   // TODO(prod): Sentry.captureException(err, {
   //   user: context.user,
@@ -34,8 +33,7 @@ export function captureException(err: unknown, context: ErrorContext = {}) {
 }
 
 export function captureMessage(message: string, context: ErrorContext = {}) {
-  // eslint-disable-next-line no-console
-  console.log("[monitoring]", message, context);
+  console.error("[monitoring]", message, context);
   // TODO(prod): Sentry.captureMessage(message, { ... });
 }
 

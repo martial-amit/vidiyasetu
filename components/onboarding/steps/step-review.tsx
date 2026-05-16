@@ -58,7 +58,9 @@ export function StepReview({ state, onBack, onSubmit, submitting }: Props) {
         <ReviewCard
           icon={
             branding.logoDataUrl ? (
-              <img src={branding.logoDataUrl} alt="" className="size-10 rounded-lg object-cover" />
+              // User-uploaded data URL — Next/Image needs a known domain.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={branding.logoDataUrl} alt="School logo" className="size-10 rounded-lg object-cover" />
             ) : (
               <span
                 className="grid size-10 place-items-center rounded-lg text-white"

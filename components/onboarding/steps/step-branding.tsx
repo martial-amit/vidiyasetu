@@ -190,6 +190,8 @@ function LogoUpload({
               animate={{ scale: 1, opacity: 1 }}
               className="size-20 shrink-0 overflow-hidden rounded-xl border bg-background"
             >
+              {/* User-uploaded data URL — Next/Image needs a known domain. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={field.value} alt="School logo preview" className="h-full w-full object-cover" />
             </motion.div>
           ) : (

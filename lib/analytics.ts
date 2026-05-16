@@ -98,7 +98,6 @@ export function track(event: EventName, properties: EventProperties = {}) {
 
   // 3. Dev console — easy to grep in the dev server log
   if (process.env.NODE_ENV === "development") {
-    // eslint-disable-next-line no-console
     console.log(`[analytics] ${event}`, payload.properties);
   }
 }

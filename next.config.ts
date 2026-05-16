@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Strip console.* in prod builds (keeps console.error for real bugs).
   compiler: isProd ? { removeConsole: { exclude: ["error", "warn"] } } : undefined,
+  // Prisma + @react-pdf both ship native binaries that Webpack tries (and
+  // fails) to bundle inside the serverless function. Marking them external
+  // makes Vercel deploy them as-is — fixes "Cannot find module" + corrupt
+  // PDF bytes at runtime.
+  serverExternalPackages: ["@prisma/client", "@react-pdf/renderer", "razorpay"],
   // The single biggest dev-mode + bundle-size win for this codebase.
   // - lucide-react: 1000+ icon barrel; per-icon tree-shake makes route compiles much faster
   // - framer-motion: 99 callsites; pulls only the used motion features

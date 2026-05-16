@@ -203,7 +203,6 @@ function Card({ card, config }: { card: IdCardData; config: IdCardConfig }) {
       </View>
       <View style={cardStyles.body}>
         {student.avatarUrl ? (
-          /* eslint-disable-next-line jsx-a11y/alt-text */
           <PdfImage src={student.avatarUrl} style={cardStyles.photo} />
         ) : (
           <View style={cardStyles.photoFallback}>
@@ -243,7 +242,6 @@ function Card({ card, config }: { card: IdCardData; config: IdCardConfig }) {
             )}
           </View>
         </View>
-        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <PdfImage src={card.qrDataUrl} style={cardStyles.qr} />
       </View>
       <View style={cardStyles.footer}>
