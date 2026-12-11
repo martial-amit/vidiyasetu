@@ -11,8 +11,8 @@ const ClerkSignIn = dynamic(() => import("@clerk/nextjs").then((m) => m.SignIn),
   loading: () => <div className="h-72 rounded-xl border bg-secondary/40" />,
 });
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
-  if (usesSupabaseAuth()) return <LiveSignIn notice={(await searchParams).notice} />;
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ notice?: string; method?: string }> }) {
+  if (usesSupabaseAuth()) return <LiveSignIn {...(await searchParams)} />;
   return (
     <AuthShell
       title="Wapas aapka swagat hai 🙏"

@@ -20,14 +20,18 @@ function readSystem(): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = React.useState<Theme>("system");
-  const [resolved, setResolved] = React.useState<"light" | "dark">("light");
+export function ThemeProvider({ children, defaultTheme = "system" }: { children: React.ReactNode; defaultTheme?: Theme }) {
+  const [theme, setThemeState] = React.useState<Theme>(defaultTheme);
+  const [resolved, setResolved] = React.useState<"light" | "dark">(defaultTheme === "dark" ? "dark" : "light");
 
   // Initial read
   React.useEffect(() => {
-    const saved = (localStorage.getItem(STORAGE_KEY) as Theme | null) ?? "system";
-    setThemeState(saved);
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "light" || saved === "dark" || saved === "system") setThemeState(saved);
+    } catch {
+      // The current theme still works if browser storage is blocked.
+    }
   }, []);
 
   // Apply theme to <html>
@@ -48,7 +52,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   const setTheme = (t: Theme) => {
-    localStorage.setItem(STORAGE_KEY, t);
+    try {
+      localStorage.setItem(STORAGE_KEY, t);
+    } catch {
+      // The current theme still works if browser storage is blocked.
+    }
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = "vidiyasetu-theme=" + t + "; Path=/; Max-Age=31536000; SameSite=Lax" + secure;
     setThemeState(t);
   };
 

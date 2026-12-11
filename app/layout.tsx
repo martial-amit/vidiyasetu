@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toast";
@@ -94,11 +95,13 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const live = usesSupabaseAuth();
   const lang = live ? "en" : await getServerLang();
+  const preference = live ? (await cookies()).get("vidiyasetu-theme")?.value : undefined;
+  const theme = live ? (preference === "light" ? "light" : "dark") : "system";
   return (
-    <html lang={lang === "hi-en" ? "hi-Latn-IN" : "en-IN"} suppressHydrationWarning>
+    <html lang={lang === "hi-en" ? "hi-Latn-IN" : "en-IN"} className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
       <body className={`${inter.variable} ${devanagari.variable} font-sans`}>
         <AuthProvider>
-          <ThemeProvider>
+          <ThemeProvider defaultTheme={theme}>
             <LanguageProvider initial={lang}>
               <LocaleProvider>
                 <QueryProvider>

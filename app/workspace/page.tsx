@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { BrandLink, FormField, Notice, Panel, button, field, secondaryButton } from "@/components/workspace/ui";
+import { ThemeSwitch } from "@/components/workspace/theme-switch";
 import { workspaceAccess } from "@/lib/live-auth";
 import { supabaseAuthConfig, usesSupabaseAuth } from "@/lib/live-config";
 import { db } from "@/lib/db";
@@ -37,13 +38,17 @@ function WorkspaceHeader({ school }: { school?: string }) {
   return <header className="border-b bg-card">
     <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
       <div className="flex flex-wrap items-center gap-4"><BrandLink />{school && <p className="border-l pl-4 text-sm text-muted-foreground">{school}</p>}</div>
-      <form method="post" action="/api/auth/sign-out"><button className={secondaryButton}>Sign out</button></form>
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href="/account" className={secondaryButton}>My account</Link>
+        <ThemeSwitch />
+        <form method="post" action="/api/auth/sign-out"><button className={secondaryButton}>Sign out</button></form>
+      </div>
     </div>
   </header>;
 }
 
 function SchoolSetup({ notice }: { notice?: string }) {
-  return <div className="min-h-screen bg-slate-50">
+  return <div className="min-h-screen bg-background text-foreground">
     <WorkspaceHeader />
     <main className="mx-auto max-w-xl px-5 py-10">
       <h1 className="mb-2 text-3xl font-semibold tracking-tight">Set up your school</h1>
@@ -79,7 +84,7 @@ export default async function Workspace({ searchParams }: {
 
   const { notice, q, page } = await searchParams;
   if (access.kind === "setup") return <SchoolSetup notice={notice} />;
-  if (access.kind === "unassigned") return <div className="min-h-screen bg-slate-50">
+  if (access.kind === "unassigned") return <div className="min-h-screen bg-background text-foreground">
     <WorkspaceHeader />
     <main className="mx-auto grid max-w-xl gap-4 px-5 py-12">
       <NoticeBar notice={notice} />
@@ -114,7 +119,7 @@ export default async function Workspace({ searchParams }: {
   ]);
   const active = students.filter((student) => student.active);
 
-  return <div className="min-h-screen bg-slate-50">
+  return <div className="min-h-screen bg-background text-foreground">
     <WorkspaceHeader school={school.name} />
     <main className="mx-auto grid max-w-6xl gap-6 px-5 py-8 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -145,7 +150,7 @@ export default async function Workspace({ searchParams }: {
                 <td><form method="post" action="/api/workspace/student-status" className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="id" value={student.id} /><input type="hidden" name="active" value={student.active ? "no" : "yes"} />
                   <span className="text-xs">{student.active ? "Active" : "Inactive"}</span>
-                  <button className="rounded px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-muted" aria-label={(student.active ? "Deactivate " : "Activate ") + student.fullName}>{student.active ? "Deactivate" : "Activate"}</button>
+                  <button className="rounded px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-muted dark:text-blue-300" aria-label={(student.active ? "Deactivate " : "Activate ") + student.fullName}>{student.active ? "Deactivate" : "Activate"}</button>
                 </form></td>
               </tr>)}</tbody>
             </table>

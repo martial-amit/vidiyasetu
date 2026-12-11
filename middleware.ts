@@ -19,12 +19,12 @@ const legacyMiddleware = hasClerk
     })
   : () => NextResponse.next();
 
-const authPosts = new Set(["/api/auth/sign-in", "/api/auth/sign-out", "/api/auth/email-link"]);
+const authPosts = new Set(["/api/auth/sign-in", "/api/auth/sign-out", "/api/auth/email-link", "/api/auth/sign-up", "/api/auth/password"]);
 const workspacePosts = new Set([
   "/api/workspace/setup", "/api/workspace/class", "/api/workspace/student",
   "/api/workspace/student-status", "/api/workspace/payment",
 ]);
-const publicRoutes = new Set(["/", "/sign-in", "/favicon.ico", "/api/health", "/auth/callback"]);
+const publicRoutes = new Set(["/", "/sign-in", "/sign-up", "/favicon.ico", "/api/health", "/auth/callback"]);
 const formerWorkspace = /^\/(?:dashboard|onboarding|teacher|parent|billing|admin)(?:\/|$)/;
 
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
@@ -37,18 +37,15 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new NextResponse(null, { status: 405 });
   }
-  if (pathname === "/sign-up") {
-    return NextResponse.redirect(new URL("/sign-in?notice=invite", request.url));
-  }
   if (formerWorkspace.test(pathname)) {
     return NextResponse.redirect(new URL("/workspace", request.url));
   }
   if (publicRoutes.has(pathname)) {
     const response = NextResponse.next();
-    if (pathname === "/sign-in") response.headers.set("Cache-Control", "private, no-store");
+    if (pathname === "/sign-in" || pathname === "/sign-up") response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
-  if (pathname !== "/workspace") return new NextResponse(null, { status: 404 });
+  if (pathname !== "/workspace" && pathname !== "/account") return new NextResponse(null, { status: 404 });
 
   const config = supabaseAuthConfig();
   if (!config) return NextResponse.redirect(new URL("/sign-in?notice=unavailable", request.url));
