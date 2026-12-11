@@ -2,6 +2,20 @@ import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
 
+function clerkFrontendOrigin(publishableKey: string | undefined): string | undefined {
+  const encoded = publishableKey?.match(/^pk_(?:test|live)_([A-Za-z0-9+/_-]+={0,2})$/)?.[1];
+  if (!encoded) return undefined;
+
+  const frontend = Buffer.from(encoded, "base64").toString("utf8");
+  const hostname = frontend.match(/^((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9-]+)\$/i)?.[1];
+  return hostname ? `https://${hostname.toLowerCase()}` : undefined;
+}
+
+const clerkOrigin = clerkFrontendOrigin(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+const clerkProtection = "https://*.protect.clerk.com";
+const clerkChallenge = "https://challenges.cloudflare.com";
+const clerkImages = "https://img.clerk.com";
+
 /**
  * Content Security Policy.
  *
@@ -13,12 +27,13 @@ const isProd = process.env.NODE_ENV === "production";
  */
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.posthog.com https://*.sentry.io",
+  ["script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://*.posthog.com https://*.sentry.io", ...(clerkOrigin ? [clerkOrigin, clerkChallenge, clerkProtection] : [])].join(" "),
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://api.dicebear.com https://images.unsplash.com https://avatar.vercel.sh https://*.googleusercontent.com",
+  ["img-src 'self' data: blob: https://api.dicebear.com https://images.unsplash.com https://avatar.vercel.sh https://*.googleusercontent.com", ...(clerkOrigin ? [clerkImages] : [])].join(" "),
   "font-src 'self' https://fonts.gstatic.com data:",
-  "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.supabase.co https://*.posthog.com https://*.sentry.io https://api.dicebear.com",
-  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
+  ["connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://*.supabase.co https://*.posthog.com https://*.sentry.io https://api.dicebear.com", ...(clerkOrigin ? [clerkOrigin, `${clerkProtection}:*`, clerkImages, "https://clerk-telemetry.com", "https://*.clerk-telemetry.com"] : [])].join(" "),
+  ["frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com", ...(clerkOrigin ? [clerkChallenge, clerkProtection] : [])].join(" "),
+  ...(clerkOrigin ? ["worker-src 'self' blob:"] : []),
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
