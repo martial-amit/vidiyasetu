@@ -22,6 +22,7 @@
  */
 import { z } from "zod";
 import { databaseUrl, directDatabaseUrl } from "./database-env";
+import { usesSupabaseAuth } from "./live-config";
 
 const isProd = process.env.NODE_ENV === "production";
 const isPlaceholder = (v: string | undefined) => !v || v.trim().length === 0 || v.includes("xxxx");
@@ -62,6 +63,7 @@ const baseSchema = z.object({
   AISENSY_API_KEY: optionalString(),
 
   NEXT_PUBLIC_SUPABASE_URL: optionalString(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optionalString(),
   SUPABASE_SERVICE_KEY: optionalString(),
 
   CRON_SECRET: optionalString(),
@@ -85,6 +87,14 @@ const productionSchema = baseSchema.extend({
   CRON_SECRET: requiredString("CRON_SECRET", "auths /api/cron/* callbacks"),
 });
 
+const liveProductionSchema = baseSchema.extend({
+  DATABASE_URL: requiredString("DATABASE_URL", "Postgres pooled connection or POSTGRES_PRISMA_URL")
+    .pipe(startsWith("postgres", "DATABASE_URL")),
+  NEXT_PUBLIC_SUPABASE_URL: requiredString("NEXT_PUBLIC_SUPABASE_URL")
+    .pipe(z.string().url()),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: requiredString("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+});
+
 type Env = z.infer<typeof baseSchema>;
 
 let cached: Env | null = null;
@@ -97,7 +107,9 @@ let cached: Env | null = null;
  */
 export function validateEnv(): Env {
   if (cached) return cached;
-  const schema = process.env.NODE_ENV === "production" ? productionSchema : baseSchema;
+  const schema = usesSupabaseAuth()
+    ? (process.env.VERCEL_ENV === "production" ? liveProductionSchema : baseSchema)
+    : (isProd ? productionSchema : baseSchema);
   const parsed = schema.safeParse({
     ...process.env,
     DATABASE_URL: databaseUrl(),

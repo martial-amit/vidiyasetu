@@ -3,13 +3,16 @@ import Link from "next/link";
 import { features } from "@/lib/config";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { DemoSignInForm } from "@/components/auth/demo-sign-in-form";
+import { LiveSignIn } from "@/components/workspace/sign-in";
+import { usesSupabaseAuth } from "@/lib/live-config";
 
 const ClerkSignIn = dynamic(() => import("@clerk/nextjs").then((m) => m.SignIn), {
   ssr: true,
   loading: () => <div className="h-72 rounded-xl border bg-secondary/40" />,
 });
 
-export default function SignInPage() {
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  if (usesSupabaseAuth()) return <LiveSignIn notice={(await searchParams).notice} />;
   return (
     <AuthShell
       title="Wapas aapka swagat hai 🙏"

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { features } from "@/lib/config";
 import { getProviderName, listQueue } from "@/lib/whatsapp";
+import { supabaseAuthConfig, usesSupabaseAuth } from "@/lib/live-config";
+import { db } from "@/lib/db";
 
 /**
  * GET /api/health — used by uptime monitors + Vercel deploy checks.
@@ -18,6 +20,25 @@ interface HealthCheck {
 }
 
 export async function GET() {
+  if (usesSupabaseAuth()) {
+    let database = false;
+    try {
+      const [probe] = await db.$queryRaw<{ ready: boolean }[]>`
+        SELECT to_regclass('public."School"') IS NOT NULL
+          AND to_regclass('public."Student"') IS NOT NULL
+          AND to_regclass('public."FeePayment"') IS NOT NULL AS ready
+      `;
+      database = probe?.ready === true;
+    } catch (error) {
+      console.error("Database readiness check failed", error instanceof Error ? error.name : "UnknownError");
+    }
+    const auth = Boolean(supabaseAuthConfig());
+    const ok = database && auth;
+    return NextResponse.json({ ok, database, auth }, {
+      status: ok ? 200 : 503,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
   const checks: HealthCheck[] = [];
 
   checks.push({

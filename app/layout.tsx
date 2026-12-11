@@ -14,6 +14,7 @@ import { OfflineBanner } from "@/components/shared/offline-banner";
 import { ServiceWorkerRegistrar } from "@/components/shared/sw-registrar";
 import { getServerLang } from "@/lib/i18n-server";
 import { translate } from "@/lib/i18n";
+import { usesSupabaseAuth } from "@/lib/live-config";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,6 +29,13 @@ const devanagari = Noto_Sans_Devanagari({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
+  if (usesSupabaseAuth()) {
+    return {
+      title: { default: "Vidiya Setu — School workspace", template: "%s · Vidiya Setu" },
+      description: "A workspace for school administrators to organise classes, manage student records and record fee payments.",
+      metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    };
+  }
   const lang = await getServerLang();
   const title = translate(
     lang,
@@ -84,6 +92,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  if (usesSupabaseAuth()) {
+    return <html lang="en-IN"><body className={inter.variable + " font-sans"}>{children}</body></html>;
+  }
   const lang = await getServerLang();
   return (
     <html lang={lang === "hi-en" ? "hi-Latn-IN" : "en-IN"} suppressHydrationWarning>
