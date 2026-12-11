@@ -22,19 +22,23 @@ interface HealthCheck {
 export async function GET() {
   if (usesSupabaseAuth()) {
     let database = false;
+    let schemaProtected = false;
     try {
-      const [probe] = await db.$queryRaw<{ ready: boolean }[]>`
-        SELECT to_regclass('public."School"') IS NOT NULL
-          AND to_regclass('public."Student"') IS NOT NULL
-          AND to_regclass('public."FeePayment"') IS NOT NULL AS ready
+      const [probe] = await db.$queryRaw<{ tables: number; rowSecurity: boolean }[]>`
+        SELECT count(*)::int AS tables, coalesce(bool_and(c.relrowsecurity), false) AS "rowSecurity"
+        FROM pg_catalog.pg_class c
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'public' AND c.relkind = 'r'
+          AND c.relname IN ('School', 'User', 'AcademicYear', 'Class', 'Student', 'FeePayment', 'Receipt')
       `;
-      database = probe?.ready === true;
+      database = probe?.tables === 7;
+      schemaProtected = database && probe?.rowSecurity === true;
     } catch (error) {
       console.error("Database readiness check failed", error instanceof Error ? error.name : "UnknownError");
     }
     const auth = Boolean(supabaseAuthConfig());
-    const ok = database && auth;
-    return NextResponse.json({ ok, database, auth }, {
+    const ok = database && schemaProtected && auth;
+    return NextResponse.json({ ok, database, schemaProtected, auth }, {
       status: ok ? 200 : 503,
       headers: { "Cache-Control": "no-store" },
     });

@@ -64,7 +64,7 @@ function buildClient() {
   const url = databaseUrl();
   const base = new PrismaClient({
     ...(url ? { datasourceUrl: url } : {}),
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : [],
   });
 
   return base.$extends({

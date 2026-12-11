@@ -189,7 +189,7 @@ export default async function Workspace({ searchParams }: {
           </li>)}</ol> : <p className="text-sm text-muted-foreground">No payments recorded yet.</p>}
         </Panel>
         <Panel title="Record a fee payment" id="record-payment">
-          <p className="mb-4 text-sm text-muted-foreground">Record money already received. Use student search if the student isn't listed.</p>
+          <p className="mb-4 text-sm text-muted-foreground">Record money already received. Use student search if you cannot find the student.</p>
           <form method="post" action="/api/workspace/payment" className="grid gap-3">
             <input type="hidden" name="reference" value={randomUUID()} />
             <FormField label="Student">
