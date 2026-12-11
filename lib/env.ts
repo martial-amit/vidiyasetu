@@ -7,8 +7,8 @@
  *   NEXT_PUBLIC_APP_URL           e.g. https://vidiyasetu.school
  *
  * Required in production (NODE_ENV=production):
- *   DATABASE_URL                  Postgres pooled connection (Supabase)
- *   DIRECT_URL                    Postgres direct connection (Prisma migrations)
+ *   DATABASE_URL                  Postgres pooled connection (or POSTGRES_PRISMA_URL)
+ *   DIRECT_URL                    Postgres direct connection (or POSTGRES_URL_NON_POOLING)
  *   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY  Clerk pk_live_…
  *   CLERK_SECRET_KEY                   Clerk sk_live_…
  *
@@ -21,6 +21,7 @@
  *   SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN      Error tracking (if you wire Sentry)
  */
 import { z } from "zod";
+import { databaseUrl, directDatabaseUrl } from "./database-env";
 
 const isProd = process.env.NODE_ENV === "production";
 const isPlaceholder = (v: string | undefined) => !v || v.trim().length === 0 || v.includes("xxxx");
@@ -97,7 +98,11 @@ let cached: Env | null = null;
 export function validateEnv(): Env {
   if (cached) return cached;
   const schema = process.env.NODE_ENV === "production" ? productionSchema : baseSchema;
-  const parsed = schema.safeParse(process.env);
+  const parsed = schema.safeParse({
+    ...process.env,
+    DATABASE_URL: databaseUrl(),
+    DIRECT_URL: directDatabaseUrl(),
+  });
   if (!parsed.success) {
     const issues = parsed.error.issues
       .map((i) => `  • ${i.path.join(".") || "(env)"}: ${i.message}`)
@@ -118,7 +123,7 @@ export function validateEnv(): Env {
       ["RAZORPAY_KEY_ID", "Razorpay — payments simulated"],
       ["AISENSY_API_KEY", "AiSensy — WhatsApp simulated"],
     ] as const;
-    const missing = opts.filter(([k]) => isPlaceholder(process.env[k]));
+    const missing = opts.filter(([k]) => isPlaceholder(parsed.data[k]));
     if (missing.length > 0) {
       console.warn(
         "\n[vidiyasetu:env] Demo mode active. Optional keys not set:\n" +

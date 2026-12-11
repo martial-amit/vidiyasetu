@@ -9,6 +9,7 @@
  */
 import { PrismaClient, Prisma } from "@prisma/client";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { databaseUrl } from "./database-env";
 
 type TenantCtx = { schoolId: string };
 const tenantStore = new AsyncLocalStorage<TenantCtx>();
@@ -60,7 +61,9 @@ const WRITE_FILTER_OPS = new Set([
 ]);
 
 function buildClient() {
+  const url = databaseUrl();
   const base = new PrismaClient({
+    ...(url ? { datasourceUrl: url } : {}),
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
   });
 
