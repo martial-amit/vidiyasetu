@@ -96,7 +96,17 @@ let cached: Env | null = null;
  */
 export function validateEnv(): Env {
   if (cached) return cached;
-  const schema = process.env.NODE_ENV === "production" ? productionSchema : baseSchema;
+  // Only this Vercel preview may boot with mock data. Keep production checks strict.
+  const isHostedDemo =
+    process.env.VERCEL_ENV === "preview" &&
+    process.env.VIDIYASETU_DEMO_MODE === "true" &&
+    [
+      process.env.DATABASE_URL,
+      process.env.DIRECT_URL,
+      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+      process.env.CLERK_SECRET_KEY,
+    ].every(isPlaceholder);
+  const schema = isProd && !isHostedDemo ? productionSchema : baseSchema;
   const parsed = schema.safeParse(process.env);
   if (!parsed.success) {
     const issues = parsed.error.issues
