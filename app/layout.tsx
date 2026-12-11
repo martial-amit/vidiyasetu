@@ -92,10 +92,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  if (usesSupabaseAuth()) {
-    return <html lang="en-IN"><body className={inter.variable + " font-sans"}>{children}</body></html>;
-  }
-  const lang = await getServerLang();
+  const live = usesSupabaseAuth();
+  const lang = live ? "en" : await getServerLang();
   return (
     <html lang={lang === "hi-en" ? "hi-Latn-IN" : "en-IN"} suppressHydrationWarning>
       <body className={`${inter.variable} ${devanagari.variable} font-sans`}>
@@ -105,11 +103,15 @@ export default async function RootLayout({
               <LocaleProvider>
                 <QueryProvider>
                   <TooltipProvider delayDuration={120}>
-                    <OfflineBanner />
-                    <PageTransition>{children}</PageTransition>
-                    <HelpFab />
-                    <Toaster />
-                    <ServiceWorkerRegistrar />
+                    {live ? children : (
+                      <>
+                        <OfflineBanner />
+                        <PageTransition>{children}</PageTransition>
+                        <HelpFab />
+                        <Toaster />
+                        <ServiceWorkerRegistrar />
+                      </>
+                    )}
                   </TooltipProvider>
                 </QueryProvider>
               </LocaleProvider>
