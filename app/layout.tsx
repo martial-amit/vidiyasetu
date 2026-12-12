@@ -32,8 +32,9 @@ const devanagari = Noto_Sans_Devanagari({
 export async function generateMetadata(): Promise<Metadata> {
   if (usesSupabaseAuth()) {
     return {
-      title: { default: "Vidiya Setu — School workspace", template: "%s · Vidiya Setu" },
-      description: "A workspace for school administrators to organise classes, manage student records and record fee payments.",
+      title: { default: "SMS — School Fees and Reporting Management System", template: "%s · SMS" },
+      applicationName: "SMS",
+      description: "SMS is the School Fees and Reporting Management System for managing classes, student records and fee payments.",
       metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
     };
   }

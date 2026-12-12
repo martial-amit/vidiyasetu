@@ -55,7 +55,7 @@ function StatusMessage({ notice }: { notice?: string }) {
 export function LiveSignIn({ notice, method }: { notice?: string; method?: string }) {
   const email = method === "email" || notice === "sent" || notice === "link";
 
-  return <AuthLayout title="Sign in to Vidiya Setu" subtitle="Open your school workspace to manage classes, students and fee records.">
+  return <AuthLayout title="Sign in to SMS" subtitle="Open your school workspace to manage classes, students and fee records.">
     <nav className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-border bg-muted/55 p-1" aria-label="Sign-in method">
       <Link href="/sign-in" aria-current={email ? undefined : "page"}
         className={"rounded-md px-3 py-2 text-center text-sm font-semibold " + (email ? "text-muted-foreground hover:text-foreground" : "bg-card text-foreground shadow-sm")}>Password</Link>

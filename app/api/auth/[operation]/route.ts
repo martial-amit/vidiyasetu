@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { liveAuthClient, workspaceAccess } from "@/lib/live-auth";
 import { ownerEmail, supabaseAuthConfig, usesSupabaseAuth } from "@/lib/live-config";
-import { appRedirect, liveForm } from "@/lib/live-request";
+import { appOrigin, appRedirect, liveForm } from "@/lib/live-request";
 
 const emailAddress = z.email().max(254);
 const credentials = z.object({ email: emailAddress, password: z.string().min(1).max(256) });
@@ -30,7 +30,7 @@ export async function POST(request: Request, context: { params: Promise<{ operat
   }
 
   const email = form.get("email")?.trim().toLowerCase();
-  const callback = new URL("/auth/callback", process.env.NEXT_PUBLIC_APP_URL ?? request.url).toString();
+  const callback = new URL("/auth/callback", appOrigin(request)).toString();
 
   if (operation === "email-link") {
     if (email && email === ownerEmail()) {

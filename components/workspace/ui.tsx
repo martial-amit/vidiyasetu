@@ -7,8 +7,8 @@ export const secondaryButton = "inline-flex min-h-10 items-center justify-center
 
 export function BrandLink() {
   return <Link href="/" className="inline-flex items-center gap-2.5 whitespace-nowrap text-base font-semibold tracking-tight text-foreground sm:text-lg">
-    <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-blue-700 text-sm font-bold text-white dark:bg-blue-400 dark:text-slate-950">V</span>
-    Vidiya Setu
+    <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-blue-700 text-sm font-bold text-white dark:bg-blue-400 dark:text-slate-950">S</span>
+    SMS
   </Link>;
 }
 

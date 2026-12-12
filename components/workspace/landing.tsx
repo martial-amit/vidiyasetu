@@ -22,7 +22,7 @@ const steps = [
 ];
 
 const questions = [
-  { question: "Who can register?", answer: "Registration is currently invite-only. Use the approved email for your school. Your Supabase dashboard login is separate from your Vidiya Setu account." },
+  { question: "Who can register?", answer: "Registration is currently invite-only. Use the approved email for your school. Your Supabase dashboard login is separate from your SMS account." },
   { question: "Can I sign in without a password?", answer: "Yes. Choose Email link on the sign-in page and use your approved email. After signing in, open My account if you want to set a password." },
   { question: "Does the fee ledger collect money online?", answer: "The workspace currently records payments you’ve already received in cash, UPI or other supported methods. Each saved payment gets a receipt number." },
 ];
@@ -73,7 +73,7 @@ export function LiveLanding() {
       <section className="border-b border-border bg-gradient-to-b from-blue-600/10 via-background to-background">
         <div className="mx-auto grid max-w-6xl min-w-0 items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 lg:py-24">
           <div>
-            <p className="mb-4 text-sm font-semibold text-blue-700 dark:text-blue-300">School administration</p>
+            <p className="mb-4 text-sm font-semibold text-blue-700 dark:text-blue-300">School Fees and Reporting Management System</p>
             <h1 className="max-w-xl text-balance text-4xl font-semibold leading-[1.07] tracking-[-0.045em] sm:text-5xl lg:text-6xl">Run your school from one workspace.</h1>
             <p className="mt-5 max-w-lg text-pretty text-base leading-7 text-muted-foreground sm:text-lg">Set up classes, keep a searchable student register and record fee payments with a receipt number.</p>
             <div className="mt-7 flex flex-wrap gap-3">

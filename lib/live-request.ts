@@ -1,8 +1,19 @@
 import { NextResponse } from "next/server";
 
+const previousProductionOrigin = "https://vidiyasetu.vercel.app";
+
+export function appOrigin(request: Request) {
+  const requestOrigin = new URL(request.url).origin;
+  const canonical = new URL(process.env.NEXT_PUBLIC_APP_URL ?? request.url).origin;
+  // Keep forms and Supabase PKCE callbacks on the host that owns their cookies.
+  if (process.env.VERCEL_ENV === "production" && requestOrigin === previousProductionOrigin) {
+    return previousProductionOrigin;
+  }
+  return canonical;
+}
+
 export function appRedirect(path: string, request: Request) {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? request.url;
-  return NextResponse.redirect(new URL(path, base), {
+  return NextResponse.redirect(new URL(path, appOrigin(request)), {
     status: 303,
     headers: { "Cache-Control": "private, no-store" },
   });
@@ -10,8 +21,8 @@ export function appRedirect(path: string, request: Request) {
 
 export async function liveForm(request: Request) {
   const contentType = request.headers.get("content-type")?.split(";")[0]?.trim();
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? request.url;
-  if (request.headers.get("origin") !== new URL(base).origin ||
+  const origin = appOrigin(request);
+  if (request.headers.get("origin") !== origin || new URL(request.url).origin !== origin ||
       contentType !== "application/x-www-form-urlencoded") {
     return null;
   }
